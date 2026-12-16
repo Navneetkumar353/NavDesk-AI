@@ -1,0 +1,87 @@
+# ==================================================
+# Python
+# ==================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==================================================
+# Virtual environments
+# ==================================================
+
+.venv/
+venv/
+env/
+ENV/
+
+# ==================================================
+# Environment variables and secrets
+# ==================================================
+
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# ==================================================
+# Testing and code quality
+# ==================================================
+
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==================================================
+# Build artifacts
+# ==================================================
+
+build/
+dist/
+*.egg-info/
+
+# ==================================================
+# ChromaDB and local database storage
+# ==================================================
+
+.chroma/
+chroma_db/
+postgres_data/
+*.sqlite3
+
+# ==================================================
+# Audio recordings and temporary files
+# ==================================================
+
+recordings/
+audio_output/
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.ogg
+
+# ==================================================
+# Logs and temporary files
+# ==================================================
+
+logs/
+*.log
+tmp/
+temp/
+
+# ==================================================
+# IDE and operating system files
+# ==================================================
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal development roadmap
+/implementation.md

@@ -1,0 +1,6 @@
+# HR & IT Helpdesk AI Agent
+# Runtime dependencies
+# Python 3.14
+
+# Dependencies will be added incrementally
+# as application features are implemented.
