@@ -8,8 +8,24 @@ employee information through text and voice interactions.
 
 Under development.
 
-The initial architecture, database design, project structure
-and Python testing environment have been prepared.
+### Completed
+
+- Project requirements and architecture.
+- Python development environment.
+- Six synthetic HR and IT policy documents.
+- PostgreSQL database schema.
+- Synthetic employee and leave balance records.
+- Docker Compose database configuration.
+- Restricted application database permissions.
+
+### Upcoming
+
+- RAG document ingestion and retrieval.
+- MCP server and client integration.
+- LangGraph agent orchestration.
+- Input and output guardrails.
+- Streamlit and voice interface.
+- End-to-end evaluation.
 
 ## Planned features
 
@@ -142,6 +158,131 @@ Copy-Item .env.example .env
 
 The current tests verify the Python version and project
 package imports.
+
+## Database setup
+
+The application uses PostgreSQL 17 running through Docker
+Compose.
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine with Docker Compose.
+- A configured `.env` file.
+
+### Database configuration
+
+Configure the following environment variables in `.env`.
+
+```dotenv
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=helpdesk
+
+POSTGRES_ADMIN_USER=helpdesk_admin
+POSTGRES_ADMIN_PASSWORD=
+
+POSTGRES_USER=helpdesk_app
+POSTGRES_PASSWORD=
+```
+
+Configure separate passwords for the administrator and
+application accounts before starting the database.
+
+### Start PostgreSQL
+
+```powershell
+docker compose up -d db
+```
+
+### Check database health
+
+```powershell
+docker compose ps
+```
+
+### Connect to PostgreSQL
+
+```powershell
+docker compose exec db psql -U helpdesk_admin -d helpdesk
+```
+
+### Database initialization
+
+The PostgreSQL container executes the following scripts
+during first-time initialization.
+
+| Script | Purpose |
+|---|---|
+| data/sql/schema.sql | Create tables and integrity constraints |
+| data/sql/seed.sql | Insert synthetic employee data |
+| data/sql/permissions.sql | Configure restricted application access |
+
+The scripts run automatically when PostgreSQL initializes
+an empty database volume.
+
+Changes to initialization scripts are not automatically
+applied to existing database volumes.
+
+### Database structure
+
+| Table | Purpose | Initial records |
+|---|---|---:|
+| employees | Synthetic employee information | 10 |
+| leave_balances | Annual and sick leave records | 10 |
+
+### Database security
+
+The application uses two PostgreSQL roles.
+
+- `helpdesk_admin` for initialization and administration.
+- `helpdesk_app` for restricted application queries.
+
+The application account can read employee identifiers,
+departments and leave balances.
+
+The application account cannot directly retrieve employee
+names or email addresses, or modify employee leave records.
+
+Employee-level access restrictions will be implemented
+within the MCP server.
+
+### Demonstration employee
+
+The default demonstration employee is E102.
+
+| Attribute | Expected value |
+|---|---|
+| Department | Data Science |
+| Annual leave remaining | 8 days |
+| Sick leave remaining | 6 days |
+
+### Stop PostgreSQL
+
+```powershell
+docker compose stop db
+```
+
+Database records are persisted using a named Docker volume.
+
+## Policy dataset
+
+The project includes six fictional policy documents stored
+in `data/policies/`.
+
+| Document | Category |
+|---|---|
+| leave_policy.md | HR |
+| remote_work_policy.md | HR |
+| employee_benefits.md | HR |
+| password_policy.md | IT |
+| it_support_policy.md | IT |
+| access_control_policy.md | IT |
+
+The documents contain 49 Markdown sections and approximately
+2,435 words.
+
+The dataset is designed for section-based chunking and
+source-grounded policy retrieval.
 
 ## Documentation
 
