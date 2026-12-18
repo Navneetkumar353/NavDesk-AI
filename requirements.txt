@@ -2,5 +2,11 @@
 # Runtime dependencies
 # Python 3.14
 
-# Dependencies will be added incrementally
-# as application features are implemented.
+# Configuration
+python-dotenv==1.2.4
+
+# OpenAI API
+openai==3.73.0
+
+# Vector database
+chromadb==1.5.9

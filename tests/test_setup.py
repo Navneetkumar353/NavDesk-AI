@@ -22,3 +22,24 @@ def test_project_packages():
 
     for package in packages:
         import_module(package)
+
+
+def test_policy_directory():
+    """Verify that the expected policy documents are available."""
+    from src.config import POLICIES_DIR
+
+    expected_files = {
+        "leave_policy.md",
+        "remote_work_policy.md",
+        "employee_benefits.md",
+        "password_policy.md",
+        "it_support_policy.md",
+        "access_control_policy.md",
+    }
+
+    actual_files = {
+        file.name
+        for file in POLICIES_DIR.glob("*.md")
+    }
+
+    assert expected_files == actual_files
