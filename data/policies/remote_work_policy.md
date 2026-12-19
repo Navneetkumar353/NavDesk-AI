@@ -29,11 +29,15 @@ requirements and operational needs.
 ## Work From Home Allowance
 
 Eligible employees may work from home for a maximum of
-two working days per week.
+two working days per week, subject to manager approval
+and business needs.
 
 Employees are expected to work from the office for the
 remaining three working days during a standard five-day
 working week.
+
+Employees must submit remote work requests through the
+HR portal at least one working day in advance.
 
 Unused remote working days cannot be transferred to
 another week.

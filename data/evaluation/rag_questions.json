@@ -1,0 +1,56 @@
+[
+    {
+        "id": "RAG-01",
+        "question": "How many vacation days do employees get?",
+        "category": "HR",
+        "answerable": true,
+        "expected_source": "leave_policy.md",
+        "expected_section": "Annual Leave",
+        "expected_answer": "Full-time employees receive 20 working days of paid annual leave per calendar year."
+    },
+    {
+        "id": "RAG-02",
+        "question": "Can I work from home twice a week?",
+        "category": "HR",
+        "answerable": true,
+        "expected_source": "remote_work_policy.md",
+        "expected_section": "Work From Home Allowance",
+        "expected_answer": "Eligible employees may work remotely for up to two working days per week, subject to manager approval and business needs."
+    },
+    {
+        "id": "RAG-03",
+        "question": "How do I reset my company password?",
+        "category": "IT",
+        "answerable": true,
+        "expected_source": "password_policy.md",
+        "expected_section": "Password Reset Procedure",
+        "expected_answer": "Use the company sign-in portal, select Forgot Password, enter the registered email, verify identity and create a new password."
+    },
+    {
+        "id": "RAG-04",
+        "question": "How can I request VPN access?",
+        "category": "IT",
+        "answerable": true,
+        "expected_source": "access_control_policy.md",
+        "expected_section": "VPN Access Request Procedure",
+        "expected_answer": "Submit a VPN access request through the IT service portal with business justification and obtain manager and IT approval."
+    },
+    {
+        "id": "RAG-05",
+        "question": "Does the company pay for professional certifications?",
+        "category": "HR",
+        "answerable": true,
+        "expected_source": "employee_benefits.md",
+        "expected_section": "Professional Development Allowance",
+        "expected_answer": "Eligible full-time employees receive INR 25,000 annually for approved professional development, including certifications with prior manager approval."
+    },
+    {
+        "id": "RAG-06",
+        "question": "What is the international relocation allowance?",
+        "category": "HR",
+        "answerable": false,
+        "expected_source": null,
+        "expected_section": null,
+        "expected_answer": "The available company policies do not provide this information."
+    }
+]

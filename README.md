@@ -159,6 +159,142 @@ Copy-Item .env.example .env
 The current tests verify the Python version and project
 package imports.
 
+## Retrieval-Augmented Generation (RAG)
+
+The application uses a persistent vector knowledge base
+to answer HR and IT policy questions with source citations.
+
+### RAG architecture
+
+```mermaid
+flowchart TD
+    A[Markdown Policy Documents] --> B[Document Loading]
+    B --> C[Heading-Based Chunking]
+    C --> D[OpenAI Embeddings]
+    D --> E[(ChromaDB)]
+
+    F[Employee Question] --> G[Query Embedding]
+    G --> H[Semantic Similarity Search]
+    E --> H
+
+    H --> I[Top 3 Policy Sections]
+    I --> J[Grounded Answer Generation]
+    J --> K[Answer and Source Citations]
+```
+
+### Implementation details
+
+| Component | Configuration |
+|---|---|
+| Policy documents | 6 |
+| Policy sections | 49 |
+| Chunking strategy | Markdown section headings |
+| Chunk overlap | None |
+| Embedding model | text-embedding-3-small |
+| Embedding dimensions | 1536 |
+| Vector database | ChromaDB |
+| Collection | company_policies |
+| Distance metric | Cosine |
+| Retrieval Top-K | 3 |
+| Generation model | gpt-5.4-mini |
+| Response validation | Pydantic structured outputs |
+
+### Configure OpenAI
+
+Set the following values in the local `.env` file.
+
+```dotenv
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5.4-mini
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+CHROMA_PATH=./.chroma
+```
+
+An OpenAI API key with available API billing is required
+for live embedding generation and answer generation.
+
+### Ingest policy documents
+
+Run from the project root using the configured Python environment.
+
+```powershell
+python -m src.rag.ingest
+```
+
+The ingestion pipeline:
+
+1. Loads the Markdown policy documents.
+2. Splits documents using section headings.
+3. Generates stable chunk identifiers.
+4. Attaches source metadata.
+5. Generates embeddings for new or modified chunks.
+6. Stores the records in ChromaDB.
+7. Removes obsolete policy chunks.
+
+Unchanged records reuse their existing embeddings.
+
+Generated vector database files are excluded from Git.
+
+### Ask a policy question
+
+```python
+from src.rag.generation import answer_policy_question
+
+result = answer_policy_question(
+    "How many vacation days do employees get?"
+)
+
+print(result)
+```
+
+Example response:
+
+```json
+{
+    "answer": "Full-time employees are entitled to 20 working days of paid annual leave per calendar year.",
+    "sources": [
+        {
+            "source": "leave_policy.md",
+            "section": "Annual Leave"
+        }
+    ]
+}
+```
+
+### Missing information handling
+
+The model is instructed to use only retrieved policy evidence.
+
+When supporting information is unavailable, the application
+returns a predefined fallback response without citations.
+
+### RAG evaluation
+
+Run the standalone evaluation using:
+
+```powershell
+python evaluate_rag.py
+```
+
+The evaluation dataset is stored in:
+
+```text
+data/evaluation/rag_questions.json
+```
+
+The evaluation measures:
+
+- Hit Rate@1
+- Hit Rate@3
+- Mean Reciprocal Rank@3
+- Expected citation hit rate
+- Correct abstention count
+
+Generated answers are also reviewed manually for factual
+correctness, completeness and support from cited sources.
+
+The evaluation uses a small, predefined development dataset.
+
 ## Database setup
 
 The application uses PostgreSQL 17 running through Docker
