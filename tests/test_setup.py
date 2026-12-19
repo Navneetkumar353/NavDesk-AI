@@ -43,3 +43,24 @@ def test_policy_directory():
     }
 
     assert expected_files == actual_files
+
+
+def test_mcp_dependencies():
+    """Verify that MCP and PostgreSQL dependencies are available."""
+
+    from langchain_mcp_adapters.client import MultiServerMCPClient
+    from mcp.server.fastmcp import FastMCP
+    from psycopg import connect
+
+    assert callable(FastMCP)
+    assert callable(MultiServerMCPClient)
+    assert callable(connect)
+
+
+def test_database_port_configuration():
+    """Verify that the configured database port is valid."""
+
+    from src.config import POSTGRES_PORT
+
+    assert isinstance(POSTGRES_PORT, int)
+    assert 1 <= POSTGRES_PORT <= 65535

@@ -13,3 +13,10 @@ openai==3.73.0
 
 # Vector database
 chromadb==1.5.9
+
+# Model Context Protocol
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+
+# PostgreSQL database driver
+psycopg[binary]==3.3.10
