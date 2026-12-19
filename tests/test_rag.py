@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.rag.ingest import load_documents
+from src.rag.ingest import chunk_documents, load_documents
 
 
 def test_load_documents():
@@ -65,3 +65,108 @@ def test_ignore_non_markdown_files(tmp_path):
             "content": "# Test Policy\n\nExample content.",
         }
     ]
+
+
+def test_chunk_count():
+    """Verify that the policy dataset produces 49 chunks."""
+
+    documents = load_documents()
+    chunks = chunk_documents(documents)
+
+    assert len(chunks) == 49
+
+
+def test_chunk_ids_are_unique():
+    """Verify that each chunk has a unique identifier."""
+
+    chunks = chunk_documents(load_documents())
+
+    chunk_ids = [chunk["id"] for chunk in chunks]
+
+    assert len(chunk_ids) == len(set(chunk_ids))
+
+
+def test_chunk_metadata():
+    """Verify that each chunk contains valid source metadata."""
+
+    chunks = chunk_documents(load_documents())
+
+    for chunk in chunks:
+        assert chunk["id"]
+        assert chunk["document"].strip()
+
+        metadata = chunk["metadata"]
+
+        assert metadata["source"].endswith(".md")
+        assert metadata["title"]
+        assert metadata["section"]
+        assert metadata["category"] in {"HR", "IT"}
+
+
+def test_annual_leave_chunk():
+    """Verify the content and metadata of the annual leave section."""
+
+    chunks = chunk_documents(load_documents())
+
+    annual_leave = next(
+        chunk for chunk in chunks
+        if chunk["id"] == "leave_policy_annual_leave"
+    )
+
+    assert "20 working days" in annual_leave["document"]
+
+    assert annual_leave["metadata"] == {
+        "source": "leave_policy.md",
+        "title": "Leave Policy",
+        "section": "Annual Leave",
+        "category": "HR",
+    }
+
+
+def test_chunk_ids_are_stable():
+    """Verify that repeated chunking produces identical IDs."""
+
+    documents = load_documents()
+
+    first_chunks = chunk_documents(documents)
+    second_chunks = chunk_documents(documents)
+
+    first_ids = [chunk["id"] for chunk in first_chunks]
+    second_ids = [chunk["id"] for chunk in second_chunks]
+
+    assert first_ids == second_ids
+
+
+def test_document_without_sections():
+    """Verify that documents without section headings are rejected."""
+
+    documents = [
+        {
+            "source": "invalid.md",
+            "content": "# Invalid Policy\n\nNo sections available.",
+        }
+    ]
+
+    with pytest.raises(ValueError, match="No policy sections"):
+        chunk_documents(documents)
+
+
+def test_duplicate_section_ids():
+    """Verify that duplicate section identifiers are rejected."""
+
+    documents = [
+        {
+            "source": "test_policy.md",
+            "content": (
+                "# Test Policy\n\n"
+                "**Department:** Human Resources\n\n"
+                "## Annual Leave\n\n"
+                "First section.\n\n"
+                "## Annual Leave\n\n"
+                "Second section."
+            ),
+        }
+    ]
+
+    with pytest.raises(ValueError, match="Duplicate chunk ID"):
+        chunk_documents(documents)
