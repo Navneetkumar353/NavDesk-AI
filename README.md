@@ -17,10 +17,18 @@ Under development.
 - Synthetic employee and leave balance records.
 - Docker Compose database configuration.
 - Restricted application database permissions.
+- Markdown document loading and validation.
+- Heading-based document chunking.
+- OpenAI embedding generation.
+- Persistent ChromaDB vector storage.
+- Incremental document ingestion.
+- Semantic policy retrieval.
+- Grounded answer generation with source citations.
+- Missing information handling.
+- Standalone RAG evaluation pipeline.
 
 ### Upcoming
 
-- RAG document ingestion and retrieval.
 - MCP server and client integration.
 - LangGraph agent orchestration.
 - Input and output guardrails.
@@ -295,6 +303,87 @@ correctness, completeness and support from cited sources.
 
 The evaluation uses a small, predefined development dataset.
 
+### RAG evaluation results
+
+The standalone RAG pipeline was evaluated using six predefined
+development questions, including five answerable questions
+and one question intentionally excluded from the policy dataset.
+
+| Metric | Result |
+|---|---:|
+| Total questions | 6 |
+| Answerable questions | 5 |
+| Unanswerable questions | 1 |
+| Hit Rate@1 | 100% |
+| Hit Rate@3 | 100% |
+| MRR@3 | 1.0000 |
+| Expected citation hit rate | 100% |
+| Correct abstentions | 1/1 |
+
+Retrieval metrics are calculated over answerable questions
+using one expected primary policy section per question.
+
+All six generated responses satisfied the predefined criteria
+during manual review.
+
+These results represent a small, controlled development
+dataset. Broader evaluation would be required to establish
+performance on unseen questions.
+
+### Retrieval observations
+
+| Question topic | Top retrieved section | Cosine similarity |
+|---|---|---:|
+| Vacation entitlement | Annual Leave | 0.5370 |
+| Remote work | Work From Home Allowance | 0.6267 |
+| Password reset | Password Reset Procedure | 0.6852 |
+| VPN access | VPN Access Request Procedure | 0.7146 |
+| Professional certifications | Professional Development Allowance | 0.4666 |
+| International relocation | Professional Development Allowance | 0.4123 |
+
+The certification question retrieved the correct supporting
+section with a similarity score of 0.4666.
+
+A fixed similarity threshold of 0.50 would have incorrectly
+rejected this supported question.
+
+The implementation therefore uses evidence-based answer
+generation and validates returned source references.
+
+### Incremental ingestion results
+
+The ingestion pipeline was evaluated by modifying one section
+of the remote work policy and repeating ingestion.
+
+| Scenario | Embedded | Reused | Stored |
+|---|---:|---:|---:|
+| Initial ingestion | 49 | 0 | 49 |
+| One modified section | 1 | 48 | 49 |
+| Repeated unchanged ingestion | 0 | 49 | 49 |
+
+The modified document required one new embedding, while
+97.96% of existing embeddings were reused.
+
+### Data quality improvement
+
+Initial evaluation revealed that the remote work answer
+correctly identified the weekly allowance but omitted
+the manager approval requirement.
+
+The approval condition was originally located in a separate
+policy section.
+
+The relevant document section was revised to make it
+independently understandable.
+
+After incremental ingestion, the generated answer included
+the weekly allowance, approval requirement, business
+conditions and advance notice period.
+
+The observed improvement in answer completeness occurred
+despite a small decrease in cosine similarity, highlighting
+the importance of evaluating both retrieval and generation.
+
 ## Database setup
 
 The application uses PostgreSQL 17 running through Docker
@@ -414,8 +503,12 @@ in `data/policies/`.
 | it_support_policy.md | IT |
 | access_control_policy.md | IT |
 
-The documents contain 49 Markdown sections and approximately
-2,435 words.
+The policy dataset contains 49 structured Markdown sections
+covering HR and IT topics.
+
+Each section retains its original document title, filename,
+section heading and department category for retrieval and
+source attribution.
 
 The dataset is designed for section-based chunking and
 source-grounded policy retrieval.
