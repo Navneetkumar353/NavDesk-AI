@@ -5,6 +5,9 @@
 # Configuration
 python-dotenv==1.2.4
 
+# Data validation
+pydantic==2.13.4
+
 # OpenAI API
 openai==3.73.0
 
