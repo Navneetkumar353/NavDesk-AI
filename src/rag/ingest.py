@@ -3,7 +3,9 @@
 import re
 from pathlib import Path
 
-from src.config import POLICIES_DIR
+from src.config import OPENAI_EMBEDDING_MODEL, POLICIES_DIR
+from src.rag.embeddings import generate_embeddings
+from src.rag.vector_store import get_collection
 
 
 def load_documents(
@@ -142,3 +144,95 @@ def chunk_documents(
             )
 
     return chunks
+
+
+def ingest_documents() -> dict[str, int]:
+    """Index new or modified policy sections in ChromaDB."""
+
+    if not OPENAI_EMBEDDING_MODEL:
+        raise ValueError("OPENAI_EMBEDDING_MODEL is not configured.")
+
+    # Load and prepare policy documents.
+    documents = load_documents()
+    chunks = chunk_documents(documents)
+
+    collection = get_collection()
+
+    # Retrieve existing records without loading their embeddings.
+    existing = collection.get(
+        include=["documents", "metadatas"]
+    )
+
+    existing_records = {
+        chunk_id: (text, metadata)
+        for chunk_id, text, metadata in zip(
+            existing["ids"],
+            existing["documents"],
+            existing["metadatas"],
+            strict=True,
+        )
+    }
+
+    pending_chunks = []
+    current_ids = set()
+
+    for chunk in chunks:
+        chunk_id = chunk["id"]
+        current_ids.add(chunk_id)
+
+        # Track the model used to generate each embedding.
+        chunk["metadata"]["embedding_model"] = OPENAI_EMBEDDING_MODEL
+
+        current_record = (
+            chunk["document"],
+            chunk["metadata"],
+        )
+
+        if existing_records.get(chunk_id) != current_record:
+            pending_chunks.append(chunk)
+
+    # Generate embeddings only for new or modified chunks.
+    if pending_chunks:
+        texts = [
+            chunk["document"]
+            for chunk in pending_chunks
+        ]
+
+        embeddings = generate_embeddings(texts)
+
+        collection.upsert(
+            ids=[
+                chunk["id"]
+                for chunk in pending_chunks
+            ],
+            documents=texts,
+            embeddings=embeddings,
+            metadatas=[
+                chunk["metadata"]
+                for chunk in pending_chunks
+            ],
+        )
+
+    # Remove obsolete sections from the dedicated policy collection.
+    obsolete_ids = set(existing_records) - current_ids
+
+    if obsolete_ids:
+        collection.delete(ids=sorted(obsolete_ids))
+
+    return {
+        "documents": len(documents),
+        "chunks": len(chunks),
+        "embedded": len(pending_chunks),
+        "unchanged": len(chunks) - len(pending_chunks),
+        "removed": len(obsolete_ids),
+        "stored": collection.count(),
+    }
+
+
+if __name__ == "__main__":
+    result = ingest_documents()
+
+    print("\nPolicy ingestion completed")
+
+    for key, value in result.items():
+        print(f"{key.capitalize()}: {value}")
