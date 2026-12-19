@@ -513,6 +513,73 @@ source attribution.
 The dataset is designed for section-based chunking and
 source-grounded policy retrieval.
 
+## Employee data access through MCP
+
+The application uses the Model Context Protocol (MCP) to
+retrieve structured employee information from PostgreSQL.
+
+The MCP server is implemented using FastMCP and communicates
+with the application through STDIO using LangChain MCP Adapters.
+
+### Available tools
+
+| Tool | Purpose |
+|---|---|
+| `get_employee_info()` | Retrieve the current employee's department |
+| `get_leave_balance()` | Retrieve remaining annual and sick leave |
+
+### Architecture
+
+```text
+Application
+    |
+LangChain MCP Client
+    |
+STDIO
+    |
+FastMCP Server
+    |
+Psycopg
+    |
+PostgreSQL
+```
+
+### Employee identity and access control
+
+- Employee identity is established by the application.
+- Each MCP session receives its own employee identity.
+- Employee IDs are excluded from model-controlled tool arguments.
+- Database queries use parameterized SQL.
+- PostgreSQL access uses a restricted application role.
+- Tools return only the required employee information.
+- Database failures return sanitized error messages.
+
+Employee authentication is simulated using synthetic
+employee identities for local demonstration.
+
+### Running tests
+
+Run the standard test suite using the configured Python
+environment.
+
+```powershell
+python -m pytest -q
+```
+
+MCP integration tests require a running PostgreSQL container
+with the synthetic seed data.
+
+```powershell
+docker compose up -d db
+$env:RUN_MCP_INTEGRATION = "1"
+python -m pytest tests/test_mcp_integration.py -v
+Remove-Item Env:RUN_MCP_INTEGRATION
+```
+
+Integration tests cover employee lookups, session isolation,
+attempted employee overrides, missing employee identities
+and database unavailability.
+
 ## Documentation
 
 - [Software Requirements](docs/requirements.md)
