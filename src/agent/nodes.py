@@ -124,3 +124,29 @@ async def answer_employee(
         "answer": answer,
         "sources": [],
     }
+
+
+def ask_clarification(state: AgentState) -> dict:
+    """Ask the employee to clarify an ambiguous request."""
+
+    return {
+        "answer": (
+            "Could you clarify what you need help with? "
+            "I can answer company policy questions, check your "
+            "remaining leave balance or retrieve your department."
+        ),
+        "sources": [],
+    }
+
+
+def refuse_request(state: AgentState) -> dict:
+    """Decline unsupported or unauthorized requests."""
+
+    return {
+        "answer": (
+            "I can't assist with that request. "
+            "I can help with HR and IT policies, your own leave "
+            "balance and your department information."
+        ),
+        "sources": [],
+    }

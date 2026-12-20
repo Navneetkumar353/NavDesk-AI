@@ -20,4 +20,9 @@ class AgentState(TypedDict):
     evidence: NotRequired[list[dict] | dict]
     answer: NotRequired[str]
     sources: NotRequired[list[dict[str, str]]]
-    
+
+
+class AgentContext(TypedDict):
+    """Application-provided information for one agent execution."""
+
+    employee_id: str
