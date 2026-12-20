@@ -827,15 +827,15 @@ The following results were measured using the revised
 | Metric | Result |
 |---|---:|
 | Total evaluation questions | 10 |
-| Execution failures | REPLACE |
-| Routing accuracy | REPLACE |
-| Answer check pass rate | REPLACE |
-| Citation check pass rate | REPLACE |
-| Correct abstentions | REPLACE |
-| Overall pass rate | REPLACE |
-| Average response latency | REPLACE |
-| Minimum response latency | REPLACE |
-| Maximum response latency | REPLACE |
+| Execution failures | 0 |
+| Routing accuracy | 100.00% |
+| Answer check pass rate | 100.00% |
+| Citation check pass rate | 100.00% |
+| Correct abstentions | 1/1 |
+| Overall pass rate | 100.00% |
+| Average response latency | 4.38 seconds |
+| Minimum response latency | 0.84 seconds |
+| Maximum response latency | 8.59 seconds |
 
 The evaluation was conducted using the local development
 environment with PostgreSQL running through Docker Compose
