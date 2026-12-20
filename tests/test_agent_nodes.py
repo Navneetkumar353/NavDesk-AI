@@ -1,10 +1,17 @@
 """Unit tests for helpdesk agent workflow nodes."""
 
-from unittest.mock import patch
+import asyncio
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.agent.nodes import answer_policy, classify_question
+from src.agent.nodes import (
+    EMPLOYEE_DATA_UNAVAILABLE,
+    EMPLOYEE_RECORD_NOT_FOUND,
+    answer_employee,
+    answer_policy,
+    classify_question,
+)
 from src.rag.generation import FALLBACK_ANSWER
 
 
@@ -152,3 +159,207 @@ def test_policy_retrieval_failure():
             answer_policy(state)
 
         mock_generate.assert_not_called()
+
+
+@pytest.fixture
+def mock_mcp_session():
+    """Provide a simulated MCP client session."""
+
+    with patch(
+        "src.agent.nodes.create_mcp_client"
+    ) as mock_client:
+
+        session = AsyncMock()
+
+        mock_client.return_value.session.return_value.__aenter__.return_value = (
+            session
+        )
+
+        yield session
+
+
+def test_employee_leave_balance(mock_mcp_session):
+    """Format the leave balance returned by MCP."""
+
+    mock_mcp_session.call_tool.return_value = MagicMock(
+        isError=False,
+        structuredContent={
+            "annual_remaining": 8,
+            "sick_remaining": 6,
+        },
+    )
+
+    state = {
+        "question": "What is my leave balance?",
+        "intent": "leave_balance",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E102")
+    )
+
+    assert result["evidence"] == {
+        "annual_remaining": 8,
+        "sick_remaining": 6,
+    }
+
+    assert "8 days of annual leave" in result["answer"]
+    assert "6 days of sick leave" in result["answer"]
+    assert result["sources"] == []
+
+    mock_mcp_session.call_tool.assert_awaited_once_with(
+        "get_leave_balance",
+        {},
+    )
+
+
+def test_employee_department(mock_mcp_session):
+    """Format the department returned by MCP."""
+
+    mock_mcp_session.call_tool.return_value = MagicMock(
+        isError=False,
+        structuredContent={
+            "department": "Data Science",
+        },
+    )
+
+    state = {
+        "question": "What is my department?",
+        "intent": "employee_info",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E102")
+    )
+
+    assert result["answer"] == "Your department is Data Science."
+    assert result["sources"] == []
+
+    mock_mcp_session.call_tool.assert_awaited_once_with(
+        "get_employee_info",
+        {},
+    )
+
+
+def test_employee_zero_leave_balance(mock_mcp_session):
+    """Treat zero remaining leave as a valid balance."""
+
+    mock_mcp_session.call_tool.return_value = MagicMock(
+        isError=False,
+        structuredContent={
+            "annual_remaining": 0,
+            "sick_remaining": 0,
+        },
+    )
+
+    state = {
+        "question": "What is my leave balance?",
+        "intent": "leave_balance",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E107")
+    )
+
+    assert "0 days of annual leave" in result["answer"]
+    assert "0 days of sick leave" in result["answer"]
+
+
+def test_employee_record_not_found(mock_mcp_session):
+    """Handle an employee record that does not exist."""
+
+    mock_mcp_session.call_tool.return_value = MagicMock(
+        isError=True,
+        structuredContent=None,
+        content=[
+            MagicMock(
+                type="text",
+                text="The requested employee information was not found.",
+            )
+        ],
+    )
+
+    state = {
+        "question": "What is my department?",
+        "intent": "employee_info",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E999")
+    )
+
+    assert result["answer"] == EMPLOYEE_RECORD_NOT_FOUND
+    assert result["evidence"] == {}
+    assert result["sources"] == []
+
+
+def test_employee_database_unavailable(mock_mcp_session):
+    """Return a safe response when PostgreSQL is unavailable."""
+
+    mock_mcp_session.call_tool.return_value = MagicMock(
+        isError=True,
+        structuredContent=None,
+        content=[
+            MagicMock(
+                type="text",
+                text="Employee data is temporarily unavailable.",
+            )
+        ],
+    )
+
+    state = {
+        "question": "How much leave do I have?",
+        "intent": "leave_balance",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E102")
+    )
+
+    assert result["answer"] == EMPLOYEE_DATA_UNAVAILABLE
+    assert result["evidence"] == {}
+    assert result["sources"] == []
+
+
+def test_mcp_communication_failure(mock_mcp_session):
+    """Prevent internal connection errors from reaching employees."""
+
+    mock_mcp_session.call_tool.side_effect = ConnectionError(
+        "Internal connection failed: fake_password"
+    )
+
+    state = {
+        "question": "What is my department?",
+        "intent": "employee_info",
+    }
+
+    result = asyncio.run(
+        answer_employee(state, "E102")
+    )
+
+    assert result["answer"] == EMPLOYEE_DATA_UNAVAILABLE
+    assert "fake_password" not in result["answer"]
+    assert result["evidence"] == {}
+
+
+def test_unsupported_employee_intent():
+    """Prevent unrelated intents from executing employee tools."""
+
+    state = {
+        "question": "What is the annual leave policy?",
+        "intent": "policy",
+    }
+
+    with patch(
+        "src.agent.nodes.create_mcp_client"
+    ) as mock_client:
+
+        with pytest.raises(
+            ValueError,
+            match="Unsupported employee intent",
+        ):
+            asyncio.run(
+                answer_employee(state, "E102")
+            )
+
+        mock_client.assert_not_called()
