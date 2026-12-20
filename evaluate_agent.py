@@ -101,6 +101,18 @@ async def evaluate_agent():
             continue
 
         elapsed = perf_counter() - start
+
+        if result.get("error"):
+
+            execution_failures += 1
+
+            print("Service failure:", result["error"])
+            print("Answer:", result["answer"])
+            print(f"Latency: {elapsed:.2f} seconds")
+            print("Overall: FAIL")
+
+            continue
+
         latencies.append(elapsed)
 
         answer = result["answer"]

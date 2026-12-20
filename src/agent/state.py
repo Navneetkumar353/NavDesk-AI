@@ -20,6 +20,7 @@ class AgentState(TypedDict):
     evidence: NotRequired[list[dict] | dict]
     answer: NotRequired[str]
     sources: NotRequired[list[dict[str, str]]]
+    error: NotRequired[str]
 
 
 class AgentContext(TypedDict):

@@ -10,11 +10,14 @@ from src.agent.nodes import (
     classify_question,
     refuse_request,
 )
-from src.agent.state import AgentContext, AgentState, Intent
+from src.agent.state import AgentContext, AgentState
 
 
-def route_question(state: AgentState) -> Intent:
-    """Return the classified intent for conditional routing."""
+def route_question(state: AgentState) -> str:
+    """Route classified questions or stop after a service failure."""
+
+    if state.get("error"):
+        return "failed"
 
     return state["intent"]
 
@@ -59,6 +62,7 @@ def build_graph():
             "employee_info": "employee",
             "clarification": "clarification",
             "refusal": "refusal",
+            "failed": END,
         },
     )
 

@@ -6,8 +6,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from src.agent.nodes import (
+    CLASSIFICATION_UNAVAILABLE,
     EMPLOYEE_DATA_UNAVAILABLE,
     EMPLOYEE_RECORD_NOT_FOUND,
+    POLICY_UNAVAILABLE,
     answer_employee,
     answer_policy,
     classify_question,
@@ -135,7 +137,7 @@ def test_policy_abstention():
 
 
 def test_policy_retrieval_failure():
-    """Keep retrieval failures separate from unsupported questions."""
+    """Return a safe response when policy retrieval fails."""
 
     state = {
         "question": "What is the annual leave policy?",
@@ -145,18 +147,24 @@ def test_policy_retrieval_failure():
     with (
         patch(
             "src.agent.nodes.search_policy",
-            side_effect=RuntimeError("Policy search unavailable."),
+            side_effect=RuntimeError("Internal retrieval failure"),
         ),
         patch(
             "src.agent.nodes.generate_policy_answer",
         ) as mock_generate,
     ):
 
-        with pytest.raises(
-            RuntimeError,
-            match="Policy search unavailable",
-        ):
-            answer_policy(state)
+        result = answer_policy(state)
+
+        assert result["answer"] == POLICY_UNAVAILABLE
+
+        assert result["error"] == "policy_unavailable"
+
+        assert result["sources"] == []
+
+        assert result["evidence"] == []
+
+        assert "Internal retrieval failure" not in result["answer"]
 
         mock_generate.assert_not_called()
 
@@ -363,3 +371,58 @@ def test_unsupported_employee_intent():
             )
 
         mock_client.assert_not_called()
+
+
+def test_classification_service_failure():
+    """Handle classification service failures safely."""
+
+    state = {
+        "question": "What is my department?"
+    }
+
+    with patch(
+        "src.agent.nodes.classify_intent",
+        side_effect=RuntimeError("Internal API failure"),
+    ):
+
+        result = classify_question(state)
+
+        assert result["answer"] == CLASSIFICATION_UNAVAILABLE
+
+        assert result["error"] == "classification_unavailable"
+
+        assert result["sources"] == []
+
+        assert "intent" not in result
+
+        assert "Internal API failure" not in result["answer"]
+
+
+def test_policy_generation_failure():
+    """Handle answer generation failure after successful retrieval."""
+
+    state = {
+        "question": "What is the leave policy?",
+        "intent": "policy",
+    }
+
+    with (
+        patch(
+            "src.agent.nodes.search_policy",
+            return_value=[{"document": "Leave policy information"}],
+        ),
+        patch(
+            "src.agent.nodes.generate_policy_answer",
+            side_effect=RuntimeError("Internal model failure"),
+        ),
+    ):
+
+        result = answer_policy(state)
+
+        assert result["answer"] == POLICY_UNAVAILABLE
+
+        assert result["error"] == "policy_unavailable"
+
+        assert result["sources"] == []
+
+        assert result["evidence"] == []

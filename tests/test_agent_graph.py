@@ -179,3 +179,38 @@ def test_empty_agent_question():
             )
 
         mock_classifier.assert_not_called()
+
+
+def test_classification_failure_stops_workflow():
+    """Prevent tool execution when classification fails."""
+
+    with (
+        patch(
+            "src.agent.nodes.classify_intent",
+            side_effect=RuntimeError("Classification unavailable"),
+        ),
+        patch(
+            "src.agent.nodes.search_policy",
+        ) as mock_search,
+        patch(
+            "src.agent.graph.answer_employee",
+            new_callable=AsyncMock,
+        ) as mock_employee,
+    ):
+
+        result = asyncio.run(
+            run_agent(
+                "What is my leave balance?",
+                "E102",
+            )
+        )
+
+        assert result["error"] == "classification_unavailable"
+
+        assert "intent" not in result
+
+        assert result["sources"] == []
+
+        mock_search.assert_not_called()
+
+        mock_employee.assert_not_awaited()

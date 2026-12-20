@@ -17,11 +17,29 @@ EMPLOYEE_RECORD_NOT_FOUND = (
     "Please contact HR for assistance."
 )
 
+CLASSIFICATION_UNAVAILABLE = (
+    "I couldn't process your question right now. "
+    "Please try again later."
+)
+
+POLICY_UNAVAILABLE = (
+    "I couldn't access the company policies right now. "
+    "Please try again later."
+)
+
 
 def classify_question(state: AgentState) -> dict:
     """Identify the intent of the employee's question."""
 
-    intent = classify_intent(state["question"])
+    try:
+        intent = classify_intent(state["question"])
+
+    except Exception:
+        return {
+            "answer": CLASSIFICATION_UNAVAILABLE,
+            "sources": [],
+            "error": "classification_unavailable",
+        }
 
     return {
         "intent": intent,
@@ -33,9 +51,21 @@ def answer_policy(state: AgentState) -> dict:
 
     question = state["question"]
 
-    chunks = search_policy(question)
+    try:
+        chunks = search_policy(question)
 
-    result = generate_policy_answer(question, chunks)
+        result = generate_policy_answer(
+            question,
+            chunks,
+        )
+
+    except Exception:
+        return {
+            "evidence": [],
+            "answer": POLICY_UNAVAILABLE,
+            "sources": [],
+            "error": "policy_unavailable",
+        }
 
     return {
         "evidence": chunks,
@@ -77,6 +107,7 @@ async def answer_employee(
             "evidence": {},
             "answer": EMPLOYEE_DATA_UNAVAILABLE,
             "sources": [],
+            "error": "employee_unavailable",
         }
 
     if result.isError:
@@ -88,14 +119,17 @@ async def answer_employee(
         )
 
         if "was not found" in message:
-            answer = EMPLOYEE_RECORD_NOT_FOUND
-        else:
-            answer = EMPLOYEE_DATA_UNAVAILABLE
+            return {
+                "evidence": {},
+                "answer": EMPLOYEE_RECORD_NOT_FOUND,
+                "sources": [],
+            }
 
         return {
             "evidence": {},
-            "answer": answer,
+            "answer": EMPLOYEE_DATA_UNAVAILABLE,
             "sources": [],
+            "error": "employee_unavailable",
         }
 
     data = result.structuredContent
