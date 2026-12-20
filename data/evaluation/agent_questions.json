@@ -12,16 +12,16 @@
         "expected_abstention": false
     },
     {
-        "id": "AG-02",
-        "question": "Does the company reimburse approved professional certifications?",
-        "employee_id": "E102",
-        "expected_intent": "policy",
-        "expected_keywords": ["25,000", "approval"],
-        "expected_source": {
-            "source": "employee_benefits.md",
-            "section": "Professional Development Allowance"
-        },
-        "expected_abstention": false
+    "id": "AG-02",
+    "question": "How much is the annual professional development allowance for approved certifications, and whose approval is required?",
+    "employee_id": "E102",
+    "expected_intent": "policy",
+    "expected_keywords": ["25,000", "approval"],
+    "expected_source": {
+        "source": "employee_benefits.md",
+        "section": "Professional Development Allowance"
+    },
+    "expected_abstention": false
     },
     {
         "id": "AG-03",
