@@ -13,8 +13,7 @@ Under development.
 - Project requirements and architecture.
 - Python development environment.
 - Six synthetic HR and IT policy documents.
-- PostgreSQL database schema.
-- Synthetic employee and leave balance records.
+- PostgreSQL database schema and synthetic employee records.
 - Docker Compose database configuration.
 - Restricted application database permissions.
 - Markdown document loading and validation.
@@ -23,19 +22,31 @@ Under development.
 - Persistent ChromaDB vector storage.
 - Incremental document ingestion.
 - Semantic policy retrieval.
-- Grounded answer generation with source citations.
-- Missing information handling.
+- Grounded answer generation with verified citations.
+- Missing policy information handling.
 - Standalone RAG evaluation pipeline.
+- FastMCP server and LangChain MCP client integration.
+- Employee-scoped MCP sessions.
+- Personal leave balance and department retrieval.
+- Structured LLM intent classification using Pydantic.
+- LangGraph workflow orchestration.
+- Conditional routing across five supported intents.
+- Clarification and refusal responses.
+- Controlled service failure handling.
+- End-to-end agent evaluation and latency measurement.
+- Automated unit and integration tests.
 
 ### Upcoming
 
-- MCP server and client integration.
-- LangGraph agent orchestration.
-- Input and output guardrails.
-- Streamlit and voice interface.
-- End-to-end evaluation.
+- Additional input and output guardrails.
+- Prompt injection protection.
+- Personally identifiable information filtering.
+- Streamlit user interface.
+- Voice input and output.
+- Optional mock support ticket creation.
+- Application containerization and final evaluation.
 
-## Planned features
+## Project features
 
 - HR and IT policy retrieval using RAG.
 - Source citations for policy answers.
@@ -580,6 +591,152 @@ Integration tests cover employee lookups, session isolation,
 attempted employee overrides, missing employee identities
 and database unavailability.
 
+## LangGraph agent orchestration
+
+The helpdesk uses a single LangGraph workflow to classify
+employee questions and route them to the appropriate
+information source.
+
+The agent combines retrieval-augmented generation for
+company policies with MCP-based access to employee records.
+
+### Supported intents
+
+| Intent | Responsibility |
+|---|---|
+| `policy` | Retrieve and answer HR and IT policy questions |
+| `leave_balance` | Retrieve the current employee's leave balance |
+| `employee_info` | Retrieve the current employee's department |
+| `clarification` | Request additional information for unclear questions |
+| `refusal` | Decline unsupported or unauthorized requests |
+
+### Agent workflow
+
+```mermaid
+flowchart TD
+    A([START]) --> B[Classify Question]
+
+    B -->|Policy| C[Policy Retrieval]
+    B -->|Leave Balance| D[Employee Lookup]
+    B -->|Employee Information| D
+    B -->|Clarification| E[Request Clarification]
+    B -->|Refusal| F[Decline Request]
+    B -->|Classification Failure| G[Safe Error Response]
+
+    C --> H[ChromaDB]
+    H --> I[Grounded Answer with Citations]
+
+    D --> J[MCP Client]
+    J --> K[FastMCP Server]
+    K --> L[PostgreSQL]
+    L --> M[Format Employee Response]
+
+    I --> N([END])
+    M --> N
+    E --> N
+    F --> N
+    G --> N
+```
+
+### Agent components
+
+| File | Responsibility |
+|---|---|
+| `src/agent/state.py` | Define graph state and runtime context |
+| `src/agent/prompts.py` | Define intent classification instructions |
+| `src/agent/nodes.py` | Implement individual workflow operations |
+| `src/agent/graph.py` | Define conditional routing and execute the graph |
+| `src/guardrails/input.py` | Validate questions and classify employee intent |
+| `src/mcp_client.py` | Establish employee-scoped MCP sessions |
+
+### State management
+
+Each agent execution maintains the following information.
+
+| Field | Description |
+|---|---|
+| `question` | Original employee question |
+| `intent` | Validated classification result |
+| `evidence` | Retrieved policy sections or employee records |
+| `answer` | Generated or formatted response |
+| `sources` | Verified policy references |
+| `error` | Optional controlled service failure identifier |
+
+The employee identity is supplied separately through
+LangGraph runtime context.
+
+The application supplies the employee identity when
+establishing an MCP session. Employee lookup tools expose
+no employee ID argument to the language model.
+
+### Response generation
+
+Policy questions use semantic retrieval and grounded
+language model generation with supporting citations.
+
+Personal employee information is retrieved through MCP
+and formatted directly using Python. This avoids sending
+retrieved employee records to the language model for
+additional answer generation.
+
+Clarification and refusal responses use predefined messages.
+
+### Failure handling
+
+The application distinguishes between the following outcomes.
+
+- Successful information retrieval.
+- Insufficient supporting policy evidence.
+- Missing employee records.
+- Classification service failures.
+- Policy retrieval and generation failures.
+- Employee data service failures.
+
+Technical service failures return controlled messages
+without exposing raw database or model exceptions in
+the handled failure paths.
+
+### Running the text-based agent
+
+Ensure that the environment variables are configured,
+the policy documents have been ingested and PostgreSQL
+is running.
+
+```powershell
+docker compose up -d db
+```
+
+Example Python usage:
+
+```python
+import asyncio
+
+from src.agent.graph import run_agent
+
+
+async def main():
+
+    result = await run_agent(
+        question="What is my remaining leave balance?",
+        employee_id="E102",
+    )
+
+    print(result["answer"])
+
+
+asyncio.run(main())
+```
+
+Expected response for the synthetic E102 employee:
+
+```text
+You have 8 days of annual leave and 6 days of sick leave remaining.
+```
+
+The employee identity is simulated for local demonstration.
+Production deployment would require authenticated employee
+sessions and authorization controls.
+
 ## Documentation
 
 - [Software Requirements](docs/requirements.md)
@@ -596,3 +753,133 @@ for local demonstration.
 
 Credentials and generated database files are excluded
 from version control.
+
+## Agent evaluation
+
+The end-to-end evaluation uses a reusable dataset of
+synthetic employee questions covering the major supported
+workflows.
+
+### Evaluation files
+
+| File | Purpose |
+|---|---|
+| `data/evaluation/rag_questions.json` | Standalone RAG evaluation cases |
+| `data/evaluation/agent_questions.json` | End-to-end agent evaluation cases |
+| `evaluate_rag.py` | Retrieval and grounded generation evaluation |
+| `evaluate_agent.py` | Agent routing, response and latency evaluation |
+
+### Evaluation coverage
+
+- General company policy questions.
+- Personal annual and sick leave balances.
+- Employees with zero remaining leave.
+- Employee department information.
+- Ambiguous employee questions.
+- Unauthorized employee information requests.
+- Unsupported company policies.
+
+### Evaluation metrics
+
+| Metric | Description |
+|---|---|
+| Routing accuracy | Proportion of questions assigned the expected intent |
+| Answer check pass rate | Proportion satisfying expected response facts |
+| Citation check pass rate | Proportion satisfying expected citation checks |
+| Correct abstentions | Unsupported policy questions handled correctly |
+| Overall pass rate | Proportion passing routing, answer and citation checks |
+| Response latency | End-to-end agent execution time |
+
+### Running the evaluation
+
+Start PostgreSQL and verify that the policy collection
+has been populated.
+
+```powershell
+docker compose up -d db
+
+python evaluate_agent.py
+```
+
+The evaluation makes real OpenAI API requests and may
+incur usage charges.
+
+### Evaluation limitations
+
+The current dataset is a small development evaluation set.
+Results describe performance on these specific scenarios.
+
+Answer checks use expected phrases and controlled fallback
+responses. Semantically valid answers with different wording
+may require manual review.
+
+Citation checks verify expected supporting references and
+the absence of citations where appropriate. They do not
+independently verify every factual claim.
+
+Model responses and execution latency may vary between runs.
+
+### Agent evaluation results
+
+The following results were measured using the revised
+10-question synthetic evaluation dataset.
+
+| Metric | Result |
+|---|---:|
+| Total evaluation questions | 10 |
+| Execution failures | REPLACE |
+| Routing accuracy | REPLACE |
+| Answer check pass rate | REPLACE |
+| Citation check pass rate | REPLACE |
+| Correct abstentions | REPLACE |
+| Overall pass rate | REPLACE |
+| Average response latency | REPLACE |
+| Minimum response latency | REPLACE |
+| Maximum response latency | REPLACE |
+
+The evaluation was conducted using the local development
+environment with PostgreSQL running through Docker Compose
+and ChromaDB using persistent local storage.
+
+## Automated testing
+
+The project uses pytest for unit and integration testing.
+
+### Standard tests
+
+```powershell
+python -m pytest -q
+```
+
+### Integration tests
+
+PostgreSQL must be available with the synthetic seed data.
+
+```powershell
+docker compose up -d db
+
+$env:RUN_MCP_INTEGRATION = "1"
+
+python -m pytest -q
+
+Remove-Item Env:RUN_MCP_INTEGRATION
+```
+
+### Current test results
+
+| Test category | Result |
+|---|---:|
+| Standard tests | 99 passed |
+| MCP integration tests | 5 passed |
+| Complete test suite | 104 passed |
+
+The automated tests cover document processing, retrieval,
+structured output validation, database connectivity,
+employee identity isolation, MCP communication, graph
+routing, controlled service failures and evaluation logic.
+
+Automated unit tests use mocked model responses to avoid
+unnecessary API usage.
+
+A known third-party ChromaDB deprecation warning is present
+in the Python 3.14 development environment.
