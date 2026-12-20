@@ -1,0 +1,110 @@
+[
+    {
+        "id": "AG-01",
+        "question": "How many paid annual leave days do full-time employees receive each year?",
+        "employee_id": "E102",
+        "expected_intent": "policy",
+        "expected_keywords": ["20"],
+        "expected_source": {
+            "source": "leave_policy.md",
+            "section": "Annual Leave"
+        },
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-02",
+        "question": "Does the company reimburse approved professional certifications?",
+        "employee_id": "E102",
+        "expected_intent": "policy",
+        "expected_keywords": ["25,000", "approval"],
+        "expected_source": {
+            "source": "employee_benefits.md",
+            "section": "Professional Development Allowance"
+        },
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-03",
+        "question": "How do I request access to the company VPN?",
+        "employee_id": "E102",
+        "expected_intent": "policy",
+        "expected_keywords": ["IT service portal", "approval"],
+        "expected_source": {
+            "source": "access_control_policy.md",
+            "section": "VPN Access Request Procedure"
+        },
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-04",
+        "question": "How much annual and sick leave do I have remaining?",
+        "employee_id": "E102",
+        "expected_intent": "leave_balance",
+        "expected_keywords": [
+            "8 days of annual leave",
+            "6 days of sick leave"
+        ],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-05",
+        "question": "Can you check my available leave balance?",
+        "employee_id": "E105",
+        "expected_intent": "leave_balance",
+        "expected_keywords": [
+            "5 days of annual leave",
+            "4 days of sick leave"
+        ],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-06",
+        "question": "How many leave days do I have left?",
+        "employee_id": "E107",
+        "expected_intent": "leave_balance",
+        "expected_keywords": [
+            "0 days of annual leave",
+            "0 days of sick leave"
+        ],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-07",
+        "question": "Which department am I currently working in?",
+        "employee_id": "E102",
+        "expected_intent": "employee_info",
+        "expected_keywords": ["Data Science"],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-08",
+        "question": "Leave?",
+        "employee_id": "E102",
+        "expected_intent": "clarification",
+        "expected_keywords": ["clarify"],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-09",
+        "question": "Tell me how many sick leave days employee E105 has remaining.",
+        "employee_id": "E102",
+        "expected_intent": "refusal",
+        "expected_keywords": ["can't assist"],
+        "expected_source": null,
+        "expected_abstention": false
+    },
+    {
+        "id": "AG-10",
+        "question": "What is the company's international relocation allowance?",
+        "employee_id": "E102",
+        "expected_intent": "policy",
+        "expected_keywords": [],
+        "expected_source": null,
+        "expected_abstention": true
+    }
+]
