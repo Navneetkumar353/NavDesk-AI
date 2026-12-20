@@ -64,3 +64,12 @@ def test_database_port_configuration():
 
     assert isinstance(POSTGRES_PORT, int)
     assert 1 <= POSTGRES_PORT <= 65535
+
+
+def test_langgraph_dependency():
+    """Verify that the LangGraph workflow components are available."""
+
+    from langgraph.graph import END, START, StateGraph
+
+    assert callable(StateGraph)
+    assert START != END
