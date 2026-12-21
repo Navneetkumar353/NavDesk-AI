@@ -11,6 +11,7 @@ from src.agent.nodes import (
     refuse_request,
 )
 from src.agent.state import AgentContext, AgentState
+from src.guardrails.input import validate_question
 
 
 def route_question(state: AgentState) -> str:
@@ -84,12 +85,11 @@ async def run_agent(
 ) -> AgentState:
     """Execute the helpdesk agent for one employee question."""
 
-    if not isinstance(question, str) or not question.strip():
-        raise ValueError("Question cannot be empty.")
+    question = validate_question(question)
 
     result = await graph.ainvoke(
         {
-            "question": question.strip(),
+            "question": question,
         },
         context={
             "employee_id": employee_id,
