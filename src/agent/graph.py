@@ -12,6 +12,7 @@ from src.agent.nodes import (
 )
 from src.agent.state import AgentContext, AgentState
 from src.guardrails.input import validate_question
+from src.guardrails.output import redact_sensitive_information
 
 
 def route_question(state: AgentState) -> str:
@@ -83,7 +84,7 @@ async def run_agent(
     question: str,
     employee_id: str,
 ) -> AgentState:
-    """Execute the helpdesk agent for one employee question."""
+    """Execute the helpdesk agent and filter its final answer."""
 
     question = validate_question(question)
 
@@ -94,6 +95,10 @@ async def run_agent(
         context={
             "employee_id": employee_id,
         },
+    )
+
+    result["answer"] = redact_sensitive_information(
+        result["answer"]
     )
 
     return result
