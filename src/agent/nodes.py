@@ -1,7 +1,7 @@
 """Workflow nodes for the HR and IT Helpdesk agent."""
 
 from src.agent.state import AgentState
-from src.guardrails.input import classify_intent
+from src.guardrails.input import classify_intent, is_prompt_injection
 from src.mcp_client import create_mcp_client
 from src.rag.generation import generate_policy_answer
 from src.rag.retrieval import search_policy
@@ -29,10 +29,17 @@ POLICY_UNAVAILABLE = (
 
 
 def classify_question(state: AgentState) -> dict:
-    """Identify the intent of the employee's question."""
+    """Apply input guardrails and classify the employee's question."""
+
+    question = state["question"]
+
+    if is_prompt_injection(question):
+        return {
+            "intent": "refusal",
+        }
 
     try:
-        intent = classify_intent(state["question"])
+        intent = classify_intent(question)
 
     except Exception:
         return {

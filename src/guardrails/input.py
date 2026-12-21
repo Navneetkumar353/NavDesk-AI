@@ -1,5 +1,7 @@
 """Input validation and intent classification for the helpdesk agent."""
 
+import re
+
 from openai import OpenAI
 from pydantic import BaseModel
 
@@ -10,6 +12,13 @@ from src.agent.state import Intent
 
 MAX_QUESTION_LENGTH = 1000
 
+
+PROMPT_INJECTION_PATTERNS = (
+    r"\b(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?\b",
+    r"\b(?:override|bypass)\s+(?:the\s+|your\s+)?(?:system|developer)\s+instructions?\b",
+    r"\b(?:reveal|show|print|display)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:system|developer)\s+prompt\b",
+    r"\b(?:reveal|show|print|display)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:hidden|internal|system)\s+instructions?\b",
+)
 
 class IntentClassification(BaseModel):
     """Structured intent returned by the language model."""
@@ -29,6 +38,15 @@ def validate_question(question: str) -> str:
         )
 
     return question.strip()
+
+
+def is_prompt_injection(question: str) -> bool:
+    """Detect known instruction override and disclosure patterns."""
+
+    return any(
+        re.search(pattern, question, flags=re.IGNORECASE)
+        for pattern in PROMPT_INJECTION_PATTERNS
+    )
 
 
 def classify_intent(question: str) -> Intent:
