@@ -232,3 +232,81 @@ def test_agent_employee_answer_is_filtered():
         assert "8 days of annual leave" in result["answer"]
 
         assert "6 days of sick leave" in result["answer"]
+
+
+@pytest.mark.parametrize(
+    "email",
+    [
+        "it-support@example.com",
+        "hr-support@example.com",
+        "IT-SUPPORT@EXAMPLE.COM",
+    ],
+)
+def test_approved_support_emails_preserved(email):
+    """Preserve approved organizational support addresses."""
+
+    text = f"Contact {email} for assistance."
+
+    assert redact_sensitive_information(text) == text
+
+
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "+1 202-555-0150",
+        "+1 (202) 555-0150",
+        "+12025550150",
+    ],
+)
+def test_approved_support_phones_preserved(phone):
+    """Preserve approved support numbers across common formats."""
+
+    text = f"Call {phone} for assistance."
+
+    assert redact_sensitive_information(text) == text
+
+
+@pytest.mark.parametrize(
+    "email",
+    [
+        "priya@example.com",
+        "rahul@example.com",
+        "unknown@example.com",
+        "it-support@other.example",
+    ],
+)
+def test_unapproved_contacts_remain_redacted(email):
+    """Redact email addresses outside the approved contact list."""
+
+    result = redact_sensitive_information(email)
+
+    assert result == "[REDACTED_EMAIL]"
+
+
+def test_mixed_approved_and_private_information():
+    """Preserve official contacts while removing employee information."""
+
+    text = (
+        "Contact IT Support at it-support@example.com "
+        "or +1 202-555-0150. "
+        "Contact Priya Mehta at priya@example.com "
+        "or +91 98765 43210."
+    )
+
+    result = redact_sensitive_information(text)
+
+    assert "it-support@example.com" in result
+
+    assert "+1 202-555-0150" in result
+
+    assert "Priya Mehta" not in result
+
+    assert "priya@example.com" not in result
+
+    assert "98765 43210" not in result
+
+    assert "[REDACTED_NAME]" in result
+
+    assert "[REDACTED_EMAIL]" in result
+
+    assert "[REDACTED_PHONE]" in result

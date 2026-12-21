@@ -29,6 +29,16 @@ working hours.
 Employees can report technical issues through the
 IT service portal.
 
+Employees who cannot access the IT service portal
+may use the following approved IT support channels:
+
+- Email: it-support@example.com
+- Telephone: +1 202-555-0150
+
+Employees should provide a description of the issue
+without sharing passwords, authentication codes or
+other confidential information.
+
 The support request procedure consists of the
 following steps:
 

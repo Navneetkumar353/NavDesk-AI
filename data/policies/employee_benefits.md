@@ -13,8 +13,9 @@ health, professional development and workplace productivity.
 The benefits described in this policy apply to eligible
 full-time employees.
 
-Employees can review their benefit enrollment information
-through the HR portal.
+Employees may contact the HR Support team at
+hr-support@example.com for assistance with employee
+benefits, eligibility and enrollment-related questions.
 
 ## Health Insurance
 

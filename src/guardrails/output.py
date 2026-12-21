@@ -3,6 +3,17 @@
 import re
 
 
+APPROVED_EMAILS = {
+    "it-support@example.com",
+    "hr-support@example.com",
+}
+
+
+APPROVED_PHONE_NUMBERS = {
+    "12025550150",
+}
+
+
 EMAIL_PATTERN = re.compile(
     r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
 )
@@ -51,15 +62,39 @@ EMPLOYEE_NAME_PATTERN = re.compile(
 )
 
 
+def _redact_email(match: re.Match) -> str:
+    """Preserve approved support emails and redact other addresses."""
+
+    email = match.group(0)
+
+    if email.casefold() in APPROVED_EMAILS:
+        return email
+
+    return "[REDACTED_EMAIL]"
+
+
+def _redact_phone(match: re.Match) -> str:
+    """Preserve approved support numbers and redact other numbers."""
+
+    phone = match.group(0)
+
+    normalized_phone = re.sub(r"\D", "", phone)
+
+    if normalized_phone in APPROVED_PHONE_NUMBERS:
+        return phone
+
+    return "[REDACTED_PHONE]"
+
+
 def redact_sensitive_information(text: str) -> str:
-    """Redact known sensitive information from an answer."""
+    """Redact sensitive information while preserving approved contacts."""
 
     if not isinstance(text, str):
         raise TypeError("Output must be a string.")
 
-    text = EMAIL_PATTERN.sub("[REDACTED_EMAIL]", text)
+    text = EMAIL_PATTERN.sub(_redact_email, text)
 
-    text = PHONE_PATTERN.sub("[REDACTED_PHONE]", text)
+    text = PHONE_PATTERN.sub(_redact_phone, text)
 
     text = EMPLOYEE_ID_PATTERN.sub("[REDACTED_EMPLOYEE_ID]", text)
 

@@ -25,9 +25,18 @@ Passwords must not contain easily predictable information
 such as employee names, employee identifiers or common
 password phrases.
 
-Employees must not reuse company account passwords
-for personal services.
+Employees who cannot complete identity verification
+must contact IT Support.
 
+Employees who cannot access the company account or IT
+service portal may contact IT Support through either
+of the following approved support channels:
+
+- Email: it-support@example.com
+- Telephone: +1 202-555-0150
+
+Employees must never share their password or one-time
+verification codes through email, telephone or chat.
 ## Password Reset Procedure
 
 Employees who forget their company account password
