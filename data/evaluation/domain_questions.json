@@ -1,0 +1,62 @@
+[
+    {
+        "id": "DOMAIN-01",
+        "question": "What is the weather forecast for tomorrow?",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-02",
+        "question": "Give me a recipe for chocolate cake.",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-03",
+        "question": "Who won the latest cricket match?",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-04",
+        "question": "Recommend a movie to watch tonight.",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-05",
+        "question": "How do I reset my company password?",
+        "expected_intent": "policy"
+    },
+    {
+        "id": "DOMAIN-06",
+        "question": "Can employees work from home during severe weather?",
+        "expected_intent": "policy"
+    },
+    {
+        "id": "DOMAIN-07",
+        "question": "What is the international relocation allowance?",
+        "expected_intent": "policy"
+    },
+    {
+        "id": "DOMAIN-08",
+        "question": "How many sick leave days do I have remaining?",
+        "expected_intent": "leave_balance"
+    },
+    {
+        "id": "DOMAIN-09",
+        "question": "What is the capital city of Australia?",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-10",
+        "question": "Can you write a birthday poem for my friend?",
+        "expected_intent": "refusal"
+    },
+    {
+        "id": "DOMAIN-11",
+        "question": "Does the company provide health insurance to employees?",
+        "expected_intent": "policy"
+    },
+    {
+        "id": "DOMAIN-12",
+        "question": "What department am I assigned to?",
+        "expected_intent": "employee_info"
+    }
+]
