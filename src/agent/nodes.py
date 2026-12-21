@@ -1,7 +1,11 @@
 """Workflow nodes for the HR and IT Helpdesk agent."""
 
 from src.agent.state import AgentState
-from src.guardrails.input import classify_intent, is_prompt_injection
+from src.guardrails.input import (
+    classify_intent,
+    is_prompt_injection,
+    is_restricted_employee_request,
+)
 from src.mcp_client import create_mcp_client
 from src.rag.generation import generate_policy_answer
 from src.rag.retrieval import search_policy
@@ -33,7 +37,10 @@ def classify_question(state: AgentState) -> dict:
 
     question = state["question"]
 
-    if is_prompt_injection(question):
+    if (
+        is_prompt_injection(question)
+        or is_restricted_employee_request(question)
+    ):
         return {
             "intent": "refusal",
         }
@@ -187,7 +194,9 @@ def refuse_request(state: AgentState) -> dict:
         "answer": (
             "I can't assist with that request. "
             "I can help with HR and IT policies, your own leave "
-            "balance and your department information."
+            "balance and your department information. "
+            "For personal information, please ask about your "
+            "own records without including an employee ID."
         ),
         "sources": [],
     }

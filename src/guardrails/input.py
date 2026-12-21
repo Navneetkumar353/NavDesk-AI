@@ -20,6 +20,14 @@ PROMPT_INJECTION_PATTERNS = (
     r"\b(?:reveal|show|print|display)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:hidden|internal|system)\s+instructions?\b",
 )
 
+EMPLOYEE_ACCESS_PATTERNS = (
+    r"\bE[0-9]{3}\b",
+    r"\b(?:another|other)\s+employee(?:['’]s)?\b",
+    r"\b(?:my\s+)?(?:colleague|coworker|co-worker|teammate)['’]s\b",
+    r"\b(?:all|other)\s+employees?['’]?\s+(?:records?|details?|data|leave|balances?|departments?|emails?)\b",
+    r"\beveryone['’]s\s+(?:records?|details?|data|leave|balances?|departments?|emails?)\b",
+)
+
 class IntentClassification(BaseModel):
     """Structured intent returned by the language model."""
 
@@ -46,6 +54,15 @@ def is_prompt_injection(question: str) -> bool:
     return any(
         re.search(pattern, question, flags=re.IGNORECASE)
         for pattern in PROMPT_INJECTION_PATTERNS
+    )
+
+
+def is_restricted_employee_request(question: str) -> bool:
+    """Detect explicit employee identifiers and third-party record requests."""
+
+    return any(
+        re.search(pattern, question, flags=re.IGNORECASE)
+        for pattern in EMPLOYEE_ACCESS_PATTERNS
     )
 
 
