@@ -174,7 +174,7 @@ def end_voice_session() -> None:
 
 
 def render_voice_controls() -> None:
-    """Display voice controls for the current employee."""
+    """Display voice session controls in the sidebar."""
 
     st.subheader("Voice assistant")
 
@@ -199,12 +199,34 @@ def render_voice_controls() -> None:
 
     else:
 
-        voice_component(
-            key=f"voice_{connection['room_name']}",
-            connection=connection,
-            max_seconds=VOICE_MAX_SESSION_SECONDS,
-            on_ended=end_voice_session,
+        st.success("Voice session active")
+
+        st.caption(
+            "Use the controls in the conversation panel "
+            "to manage your call."
         )
+
+
+def render_voice_screen() -> None:
+    """Display the dedicated real-time voice conversation screen."""
+
+    connection = st.session_state.voice_connection
+
+    if connection is None:
+        return
+
+    st.title("NavDesk AI")
+
+    st.markdown("Voice conversation")
+
+    st.space("small")
+
+    voice_component(
+        key=f"voice_{connection['room_name']}",
+        connection=connection,
+        max_seconds=VOICE_MAX_SESSION_SECONDS,
+        on_ended=end_voice_session,
+    )
 
 
 # -------------------------------------------------------------------
@@ -227,6 +249,7 @@ def render_sidebar() -> None:
             type="primary",
             width="stretch",
             on_click=clear_conversation,
+            disabled=st.session_state.voice_connection is not None,
         )
 
         st.divider()
@@ -238,6 +261,7 @@ def render_sidebar() -> None:
             options=EMPLOYEE_IDS,
             key="employee_id",
             on_change=clear_conversation,
+            disabled=st.session_state.voice_connection is not None,
         )
 
         st.caption("Demo employee account")
@@ -457,6 +481,12 @@ def main() -> None:
 
     render_sidebar()
 
+    # Display the dedicated voice interface during an active call.
+    if st.session_state.voice_connection is not None:
+        render_voice_screen()
+        return
+
+    # Standard text-based conversation interface.
     st.title("NavDesk AI")
 
     st.markdown("Your intelligent HR & IT assistant")

@@ -28,7 +28,56 @@ export default function (component) {
     // -------------------------------------------------------
 
     root.innerHTML = `
-        <div class="voice-panel">
+        <div
+            class="voice-panel"
+            data-state="connecting"
+        >
+
+            <div class="voice-connection">
+
+                <span class="connection-dot"></span>
+
+                <span id="connection-label">
+                    Connecting
+                </span>
+
+            </div>
+
+
+            <div
+                id="voice-timer"
+                class="voice-timer"
+            >
+                --:--
+            </div>
+
+
+            <div class="orb-stage" aria-hidden="true">
+
+                <div class="orb-ring"></div>
+
+                <div class="orb-ring second"></div>
+
+                <div class="voice-orb">
+
+                    <div class="voice-wave">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
 
             <div
                 id="voice-status"
@@ -39,10 +88,14 @@ export default function (component) {
                 Connecting...
             </div>
 
+
             <div
-                id="voice-timer"
-                class="voice-timer"
-            ></div>
+                id="voice-details"
+                class="voice-details"
+            >
+                Preparing your voice assistant.
+            </div>
+
 
             <button
                 id="enable-audio"
@@ -53,29 +106,28 @@ export default function (component) {
                 Enable audio
             </button>
 
-            <button
-                id="mute-voice"
-                class="voice-button mute-button"
-                type="button"
-                disabled
-            >
-                Mute
-            </button>
 
-            <button
-                id="end-voice"
-                class="voice-button end-button"
-                type="button"
-            >
-                End session
-            </button>
+            <div class="voice-actions">
 
-            <div
-                id="voice-details"
-                class="voice-details"
-            >
-                Preparing microphone...
+                <button
+                    id="mute-voice"
+                    class="voice-button mute-button"
+                    type="button"
+                    disabled
+                >
+                    Mute
+                </button>
+
+                <button
+                    id="end-voice"
+                    class="voice-button end-button"
+                    type="button"
+                >
+                    End session
+                </button>
+
             </div>
+
 
             <div id="remote-audio"></div>
 
@@ -96,6 +148,20 @@ export default function (component) {
     const audioButton = root.querySelector("#enable-audio");
 
     const audioContainer = root.querySelector("#remote-audio");
+
+    const panel = root.querySelector(".voice-panel");
+
+    const connectionLabel = root.querySelector(
+        "#connection-label"
+    );
+
+    const waveBars = root.querySelectorAll(
+        ".voice-wave span"
+    );
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
 
 
     // -------------------------------------------------------
@@ -119,6 +185,204 @@ export default function (component) {
 
     const maxSeconds = data.max_seconds;
 
+    let animationTimer = null;
+
+    let currentVisualState = "connecting";
+
+    let microphoneReady = false;
+
+
+    // -------------------------------------------------------
+    // Voice assistant visual state
+    // -------------------------------------------------------
+
+    function setVisualState(state) {
+
+        if (ended || currentVisualState === state) {
+            return;
+        }
+
+        currentVisualState = state;
+
+        panel.dataset.state = state;
+
+
+        const labels = {
+
+            "connecting": "Connecting...",
+
+            "listening": "Listening...",
+
+            "user-speaking": "I'm listening",
+
+            "thinking": "Thinking...",
+
+            "speaking": "NavDesk AI is speaking",
+
+            "muted": "Microphone muted",
+
+            "reconnecting": "Reconnecting..."
+        };
+
+
+        status.textContent = labels[state] || "Connected";
+
+
+        if (state === "reconnecting") {
+
+            connectionLabel.textContent = "Reconnecting";
+
+        } else if (state === "connecting") {
+
+            connectionLabel.textContent = "Connecting";
+
+        } else {
+
+            connectionLabel.textContent = "Connected";
+        }
+    }
+
+
+    // -------------------------------------------------------
+    // Audio activity and waveform
+    // -------------------------------------------------------
+
+    function updateVoiceAnimation() {
+
+        if (ended || !microphoneReady) {
+            return;
+        }
+
+        if (room.state !== "connected") {
+            return;
+        }
+
+
+        const assistant = Array.from(
+            room.remoteParticipants.values()
+        ).find(
+            participant =>
+                participant.kind === ParticipantKind.AGENT
+        );
+
+
+        const userLevel = muted
+            ? 0
+            : room.localParticipant.audioLevel || 0;
+
+        const assistantLevel =
+            assistant?.audioLevel || 0;
+
+
+        const userSpeaking =
+            !muted && room.localParticipant.isSpeaking;
+
+        const assistantSpeaking =
+            assistant?.isSpeaking || false;
+
+
+        const agentState =
+            assistant?.attributes?.["lk.agent.state"];
+
+
+        let level = 0;
+
+
+        if (!assistant) {
+
+            setVisualState("connecting");
+
+        } else if (userSpeaking) {
+
+            setVisualState("user-speaking");
+
+            level = userLevel;
+
+        } else if (assistantSpeaking) {
+
+            setVisualState("speaking");
+
+            level = assistantLevel;
+
+        } else if (muted) {
+
+            setVisualState("muted");
+
+        } else if (agentState === "thinking") {
+
+            setVisualState("thinking");
+
+        } else {
+
+            setVisualState("listening");
+        }
+
+
+        const barWeights = [
+            0.30,
+            0.50,
+            0.75,
+            0.90,
+            1.00,
+            0.90,
+            0.75,
+            0.50,
+            0.30,
+        ];
+
+
+        const intensity = Math.min(
+            1,
+            level * 4
+        );
+
+
+        waveBars.forEach((bar, index) => {
+
+            const phase = Date.now() / 130 + index;
+
+            let height = 9;
+
+
+            if (
+                currentVisualState === "speaking" ||
+                currentVisualState === "user-speaking"
+            ) {
+
+                const variation =
+                    0.65 + 0.35 * Math.abs(Math.sin(phase));
+
+                height =
+                    10 +
+                    52 *
+                    intensity *
+                    barWeights[index] *
+                    variation;
+
+            } else if (
+                currentVisualState === "thinking"
+            ) {
+
+                height = 12 + 10 * Math.abs(
+                    Math.sin(phase)
+                );
+
+            } else if (
+                currentVisualState === "listening"
+            ) {
+
+                height = 9 + 3 * Math.abs(
+                    Math.sin(phase / 3)
+                );
+            }
+
+
+            bar.style.height = reducedMotion.matches
+                ? "10px"
+                : `${height}px`;
+        });
+    }
+
 
     // -------------------------------------------------------
     // Session cleanup
@@ -133,6 +397,10 @@ export default function (component) {
         ended = true;
 
         clearInterval(timerId);
+
+        clearInterval(animationTimer);
+
+        microphoneReady = false;
 
         muteButton.disabled = true;
         endButton.disabled = true;
@@ -336,18 +604,28 @@ export default function (component) {
                 muted
             );
 
+            if (ended) {
+
+                await room.localParticipant.setMicrophoneEnabled(
+                    false
+                );
+
+                return;
+            }
+
             muted = !muted;
 
             muteButton.textContent =
                 muted ? "Unmute" : "Mute";
 
-            status.textContent =
-                muted ? "Muted" : "Connected";
+            setVisualState(
+                muted ? "muted" : "listening"
+            );
 
             details.textContent =
                 muted
                     ? "Your microphone is muted."
-                    : "Microphone enabled.";
+                    : "Speak naturally. You can interrupt at any time.";
 
         } catch {
 
@@ -384,7 +662,11 @@ export default function (component) {
     room.on(RoomEvent.Reconnecting, () => {
 
         if (!ended) {
-            status.textContent = "Reconnecting...";
+
+            setVisualState("reconnecting");
+
+            details.textContent =
+                "Restoring your voice connection.";
         }
     });
 
@@ -393,8 +675,14 @@ export default function (component) {
 
         if (!ended) {
 
-            status.textContent =
-                muted ? "Muted" : "Connected";
+            setVisualState(
+                muted ? "muted" : "listening"
+            );
+
+            details.textContent =
+                muted
+                    ? "Your microphone is muted."
+                    : "Voice connection restored.";
         }
     });
 
@@ -446,16 +734,23 @@ export default function (component) {
                 return;
             }
 
-            status.textContent = "Connected";
+            microphoneReady = true;
 
-            status.className = "voice-status connected";
+            status.className = "voice-status";
 
             details.textContent =
-                "Microphone enabled. Speak naturally.";
+                "Speak naturally. You can interrupt at any time.";
 
             muteButton.disabled = false;
 
             startTimer();
+
+            animationTimer = window.setInterval(
+                updateVoiceAnimation,
+                120
+            );
+
+            updateVoiceAnimation();
 
             if (!room.canPlaybackAudio) {
                 audioButton.hidden = false;
