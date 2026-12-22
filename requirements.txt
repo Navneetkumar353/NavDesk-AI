@@ -1,4 +1,4 @@
-# HR & IT Helpdesk AI Agent
+# NavDesk AI
 # Runtime dependencies
 # Python 3.14
 
@@ -23,3 +23,9 @@ psycopg[binary]==3.3.10
 
 # Agent orchestration
 langgraph==1.3.5
+
+# Web interface
+streamlit==1.58.0
+
+# Real-time voice assistant
+livekit-agents[deepgram,silero,turn-detector]==1.9.6
