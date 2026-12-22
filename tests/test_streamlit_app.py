@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 
@@ -186,3 +187,313 @@ def test_agent_failure_returns_safe_message(app):
     assert "try again" in response["content"].lower()
     assert "PRIVATE_DATABASE_ERROR" not in response["content"]
     assert response["sources"] == []
+
+
+# -------------------------------------------------------------------
+# Voice conversation tests
+# -------------------------------------------------------------------
+
+
+def simulate_voice_session(
+    application,
+    messages,
+    *,
+    payload_room="test-room",
+    repeat_callback=False,
+):
+    """Simulate a completed voice session without external API calls."""
+
+    application.session_state["voice_connection"] = {
+        "room_name": "test-room",
+        "url": "wss://example.invalid",
+        "token": "test-token",
+    }
+
+    def mock_voice_component(**kwargs):
+
+        component_key = kwargs["key"]
+
+        st.session_state[component_key] = {
+            "ended": {
+                "room_name": payload_room,
+                "reason": "Conversation ended.",
+                "messages": messages,
+            }
+        }
+
+        kwargs["on_ended"]()
+
+        if repeat_callback:
+            kwargs["on_ended"]()
+
+    with patch(
+        "src.voice.component.voice_component",
+        side_effect=mock_voice_component,
+    ):
+
+        application.run()
+
+        assert not application.exception
+
+    # Render the regular chat interface after disconnection.
+    application.run()
+
+    assert not application.exception
+
+
+def test_voice_transcript_is_preserved(app):
+    """Store employee and assistant voice messages in order."""
+
+    application, mock_agent = app
+
+    messages = [
+        {
+            "role": "user",
+            "content": "What is my department?",
+        },
+        {
+            "role": "assistant",
+            "content": "Your department is Data Science.",
+        },
+    ]
+
+    simulate_voice_session(application, messages)
+
+    history = application.session_state["messages"]
+
+    assert len(history) == 2
+
+    assert history[0]["role"] == "user"
+    assert history[1]["role"] == "assistant"
+
+    assert history[0]["content"] == "What is my department?"
+
+    assert history[1]["content"] == (
+        "Your department is Data Science."
+    )
+
+    assert all(
+        message["channel"] == "voice"
+        for message in history
+    )
+
+    assert application.session_state["voice_connection"] is None
+
+    assert len(application.chat_message) == 2
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_preserves_existing_text_history(app):
+    """Append voice messages without removing existing text."""
+
+    application, mock_agent = app
+
+    existing_message = {
+        "role": "user",
+        "content": "How can I request VPN access?",
+    }
+
+    application.session_state["messages"] = [
+        existing_message
+    ]
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "What is my department?",
+            },
+            {
+                "role": "assistant",
+                "content": "Your department is Data Science.",
+            },
+        ],
+    )
+
+    history = application.session_state["messages"]
+
+    assert history[0] == existing_message
+
+    assert history[1]["channel"] == "voice"
+    assert history[2]["channel"] == "voice"
+
+    assert len(history) == 3
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_transcript_redacts_sensitive_information(app):
+    """Redact sensitive identifiers while preserving approved contacts."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": (
+                    "My employee ID is E102 and my email "
+                    "is employee@example.org."
+                ),
+            },
+            {
+                "role": "assistant",
+                "content": (
+                    "Contact IT Support at "
+                    "it-support@example.com."
+                ),
+            },
+        ],
+    )
+
+    history = application.session_state["messages"]
+
+    user_content = history[0]["content"]
+
+    assistant_content = history[1]["content"]
+
+    assert "E102" not in user_content
+
+    assert "employee@example.org" not in user_content
+
+    assert "[REDACTED_EMPLOYEE_ID]" in user_content
+
+    assert "[REDACTED_EMAIL]" in user_content
+
+    assert "it-support@example.com" in assistant_content
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_ignores_invalid_messages(app):
+    """Ignore unsupported roles and malformed transcript entries."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "system",
+                "content": "Invalid system message.",
+            },
+            {
+                "role": "tool",
+                "content": "Invalid tool message.",
+            },
+            {
+                "role": "user",
+                "content": "   ",
+            },
+            {
+                "role": "assistant",
+                "content": None,
+            },
+            "Invalid message",
+            {
+                "role": "user",
+                "content": "What is my department?",
+            },
+        ],
+    )
+
+    history = application.session_state["messages"]
+
+    assert len(history) == 1
+
+    assert history[0]["role"] == "user"
+
+    assert history[0]["content"] == "What is my department?"
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_rejects_mismatched_room(app):
+    """Reject transcripts belonging to another voice session."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "assistant",
+                "content": "Previous employee information.",
+            },
+        ],
+        payload_room="different-room",
+    )
+
+    assert application.session_state["messages"] == []
+
+    assert application.session_state["voice_connection"] is None
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_callback_processed_once(app):
+    """Avoid duplicate messages when a callback fires twice."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "What is my department?",
+            },
+            {
+                "role": "assistant",
+                "content": "Your department is Data Science.",
+            },
+        ],
+        repeat_callback=True,
+    )
+
+    history = application.session_state["messages"]
+
+    assert len(history) == 2
+
+    assert history[0]["role"] == "user"
+
+    assert history[1]["role"] == "assistant"
+
+    mock_agent.assert_not_awaited()
+
+
+def test_employee_switch_clears_voice_history(app):
+    """Clear voice history when the selected employee changes."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "What is my leave balance?",
+            },
+            {
+                "role": "assistant",
+                "content": "You have 8 days remaining.",
+            },
+        ],
+    )
+
+    assert len(application.session_state["messages"]) == 2
+
+    application.selectbox[0].select("E105").run()
+
+    assert not application.exception
+
+    assert application.session_state["messages"] == []
+
+    assert application.session_state["voice_connection"] is None
+
+    assert application.session_state["voice_message"] is None
+
+    mock_agent.assert_not_awaited()

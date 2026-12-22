@@ -179,6 +179,13 @@ export default function (component) {
     const room = new Room();
 
 
+    // -------------------------------------------------------
+    // Voice conversation transcript
+    // -------------------------------------------------------
+
+    const transcript = new Map();
+
+
     let ended = false;
     let muted = false;
     let timerId = null;
@@ -436,8 +443,21 @@ export default function (component) {
         });
 
         if (notifyPython) {
-            setTriggerValue("ended", reason);
+
+            const messages = Array.from(
+                transcript.values()
+            ).filter(message => message !== null);
+
+
+            setTriggerValue("ended", {
+                room_name: data.room_name,
+                reason: reason,
+                messages: messages,
+            });
         }
+
+
+        transcript.clear();
     }
 
 
@@ -544,6 +564,101 @@ export default function (component) {
             track.detach().forEach(
                 element => element.remove()
             );
+        }
+    );
+
+
+    // -------------------------------------------------------
+    // Receive voice transcriptions
+    // -------------------------------------------------------
+
+    room.registerTextStreamHandler(
+        "lk.transcription",
+        async (reader, participantInfo) => {
+
+            try {
+
+                const attributes =
+                    reader.info.attributes || {};
+
+                const segmentId =
+                    attributes["lk.segment_id"] ||
+                    reader.info.id;
+
+                const identity = participantInfo.identity;
+
+                let role;
+
+
+                if (
+                    identity === room.localParticipant.identity
+                ) {
+
+                    role = "user";
+
+                } else {
+
+                    const participant =
+                        room.remoteParticipants.get(identity);
+
+                    if (
+                        participant?.kind === ParticipantKind.AGENT
+                    ) {
+
+                        role = "assistant";
+                    }
+                }
+
+
+                // Consume the stream without storing interim text.
+                if (ended || !role || !segmentId) {
+
+                    await reader.readAll();
+
+                    return;
+                }
+
+
+                const messageId = `${identity}:${segmentId}`;
+
+
+                // Reserve the message position before reading.
+                if (!transcript.has(messageId)) {
+
+                    transcript.set(messageId, null);
+                }
+
+
+                const text = (await reader.readAll()).trim();
+
+
+                // Read updated attributes after stream completion.
+                const finalAttributes =
+                    reader.info.attributes || {};
+
+
+                const isInterim =
+                    finalAttributes["lk.transcription_final"]
+                    === "false";
+
+
+                if (ended || !text || isInterim) {
+                    return;
+                }
+
+
+                transcript.set(messageId, {
+                    role: role,
+                    content: text,
+                });
+
+
+            } catch {
+
+                console.warn(
+                    "[NavDesk] Unable to receive transcription."
+                );
+            }
         }
     );
 

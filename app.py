@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from src.agent.graph import run_agent
+from src.guardrails.output import redact_sensitive_information
 
 from src.config import (
     DEEPGRAM_API_KEY,
@@ -151,9 +152,51 @@ def start_voice_session() -> None:
             "Unable to prepare a voice session."
         )
 
+def prepare_voice_messages(
+    messages: object,
+) -> list[dict[str, str]]:
+    """Validate and redact voice messages before displaying them."""
+
+    if not isinstance(messages, list):
+        return []
+
+    prepared_messages = []
+
+    for message in messages:
+
+        if not isinstance(message, dict):
+            continue
+
+        role = message.get("role")
+
+        content = message.get("content")
+
+        if role not in ("user", "assistant"):
+            continue
+
+        if not isinstance(content, str):
+            continue
+
+        content = content.strip()
+
+        if not content:
+            continue
+
+        filtered_content = redact_sensitive_information(
+            content
+        )
+
+        prepared_messages.append({
+            "role": role,
+            "content": filtered_content,
+            "channel": "voice",
+        })
+
+    return prepared_messages
+
 
 def end_voice_session() -> None:
-    """Clear connection information after browser disconnection."""
+    """Close the voice session and preserve its filtered transcript."""
 
     connection = st.session_state.voice_connection
 
@@ -162,15 +205,43 @@ def end_voice_session() -> None:
 
     component_key = f"voice_{connection['room_name']}"
 
-    component_state = st.session_state.get(component_key, {})
+    component_state = st.session_state.get(
+        component_key,
+        {},
+    )
 
-    reason = component_state.get("ended")
+    payload = component_state.get("ended")
 
+    reason = "Voice session ended."
+
+    # Clear the active connection before processing the transcript.
     st.session_state.voice_connection = None
 
-    st.session_state.voice_message = (
-        reason or "Voice session ended."
-    )
+    if isinstance(payload, dict):
+
+        if payload.get("room_name") == connection["room_name"]:
+
+            messages = prepare_voice_messages(
+                payload.get("messages", [])
+            )
+
+            st.session_state.messages.extend(messages)
+
+            end_reason = payload.get("reason")
+
+            allowed_reasons = (
+                "Conversation ended.",
+                "Session time limit reached.",
+                "Voice connection closed.",
+                "Assistant disconnected.",
+                "Microphone permission denied.",
+                "Unable to connect to the voice assistant.",
+            )
+
+            if end_reason in allowed_reasons:
+                reason = end_reason
+
+    st.session_state.voice_message = reason
 
 
 def render_voice_controls() -> None:
@@ -370,10 +441,13 @@ def render_sources(sources: list[dict]) -> None:
 # -------------------------------------------------------------------
 
 def render_messages() -> None:
-    """Display conversation history and policy citations."""
+    """Render text and voice conversation history."""
 
     for message in st.session_state.messages:
+
         role = message["role"]
+
+        is_voice = message.get("channel") == "voice"
 
         avatar = (
             ":material/person:"
@@ -381,14 +455,36 @@ def render_messages() -> None:
             else ":material/support_agent:"
         )
 
+        display_name = (
+            "You"
+            if role == "user"
+            else "NavDesk AI"
+        )
+
         with st.chat_message(role, avatar=avatar):
-            if role == "user":
-                st.markdown("**You**")
+
+            if is_voice:
+
+                st.markdown(
+                    f"**{display_name}** "
+                    ":blue[:material/mic: Voice]"
+                )
+
+            else:
+
+                st.markdown(f"**{display_name}**")
+
+            # Display employee input and voice transcripts as plain text.
+            if role == "user" or is_voice:
+
                 st.text(message["content"])
 
             else:
-                st.markdown("**NavDesk AI**")
+
+                # Preserve formatting for text-based agent responses.
                 st.markdown(message["content"])
+
+            if role == "assistant":
 
                 render_sources(
                     message.get("sources", [])
