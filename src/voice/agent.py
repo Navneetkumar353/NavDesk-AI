@@ -74,6 +74,23 @@ class NavDeskAgent(Agent):
         )
 
 
+# Domain-specific vocabulary for Deepgram Nova-3.
+# Keep this list focused on common HR and IT terminology.
+
+VOICE_KEYTERMS = [
+    "leave balance",
+    "annual leave",
+    "sick leave",
+    "work from home",
+    "VPN access",
+    "password reset",
+    "IT support",
+    "employee benefits",
+    "reimbursement",
+    "NavDesk",
+]
+
+
 def create_voice_session() -> AgentSession:
     """Create a LiveKit voice session for NavDesk AI."""
 
@@ -87,6 +104,7 @@ def create_voice_session() -> AgentSession:
             model=DEEPGRAM_STT_MODEL,
             language="en-US",
             api_key=DEEPGRAM_API_KEY,
+            keyterm=VOICE_KEYTERMS,
         ),
 
         tts=deepgram.TTS(
