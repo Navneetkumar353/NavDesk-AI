@@ -1,13 +1,13 @@
 # Access Control Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Information Technology  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0
 
 ## Overview
 
-Nexora Technologies grants access to company systems
+NavDesk grants access to company systems
 based on employee responsibilities and approved
 business requirements.
 

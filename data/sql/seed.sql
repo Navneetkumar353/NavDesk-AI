@@ -1,7 +1,7 @@
 -- ============================================================
 -- HR & IT Helpdesk AI Agent
 -- Synthetic database seed data
--- Company: Nexora Technologies
+-- Company: NavDesk
 -- ============================================================
 
 -- All employee records are fictional.

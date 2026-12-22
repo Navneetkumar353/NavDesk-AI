@@ -1,13 +1,13 @@
 # Password and Account Security Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Information Technology  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0
 
 ## Overview
 
-Nexora Technologies requires employees to protect company
+NavDesk requires employees to protect company
 accounts and authentication credentials.
 
 This policy applies to company email accounts, internal

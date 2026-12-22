@@ -1,8 +1,18 @@
-# HR & IT Helpdesk AI Agent
+# NavDesk AI
 
-An AI-powered HR and IT helpdesk application designed to
-answer company policy questions and retrieve authorized
-employee information through text and voice interactions.
+### AI-Powered HR & IT Helpdesk
+
+NavDesk AI is an intelligent employee support assistant designed
+to answer company policy questions, retrieve authorized employee
+information and assist employees with HR and IT support requests
+through text and voice interactions.
+
+The application combines retrieval-augmented generation (RAG),
+LangGraph-based orchestration, Model Context Protocol (MCP)
+tools and privacy guardrails to provide grounded and
+employee-specific assistance.
+
+**Developed by Navaneet Kumar Ediga**
 
 ## Project status
 

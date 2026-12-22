@@ -1,13 +1,13 @@
 # Leave Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Human Resources  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0
 
 ## Overview
 
-Nexora Technologies provides paid leave to eligible full-time
+NavDesk provides paid leave to eligible full-time
 employees to support personal commitments, health and work-life
 balance.
 

@@ -1,13 +1,13 @@
 # Remote Work Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Human Resources  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0
 
 ## Overview
 
-Nexora Technologies follows a hybrid working model that
+NavDesk follows a hybrid working model that
 allows eligible employees to work remotely while maintaining
 team collaboration and operational requirements.
 

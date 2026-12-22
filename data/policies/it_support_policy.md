@@ -1,6 +1,6 @@
 # IT Support Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Information Technology  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0

@@ -1,13 +1,13 @@
 # Employee Benefits Policy
 
-**Company:** Nexora Technologies  
+**Company:** NavDesk  
 **Department:** Human Resources  
 **Effective Date:** 1 January 2026  
 **Version:** 1.0
 
 ## Overview
 
-Nexora Technologies provides employee benefits to support
+NavDesk provides employee benefits to support
 health, professional development and workplace productivity.
 
 The benefits described in this policy apply to eligible

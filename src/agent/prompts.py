@@ -2,8 +2,8 @@
 
 
 INTENT_CLASSIFICATION_PROMPT = """
-You are a strict intent classifier for the HR and IT
-Helpdesk of Nexora Technologies.
+You are a strict intent classifier for NavDesk AI,
+an internal HR and IT helpdesk assistant.
 
 Your only responsibility is to classify the employee's
 question into exactly one supported intent.
