@@ -1,0 +1,218 @@
+/* =========================================================
+   NavDesk AI - Application styling
+   ========================================================= */
+
+
+/* Main application layout */
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1100px;
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+}
+
+
+/* General typography */
+
+[data-testid="stMain"] h1 {
+    font-size: clamp(2rem, 3vw, 2.4rem);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    color: #14213D;
+}
+
+[data-testid="stMain"] h2 {
+    font-weight: 700;
+    color: #14213D;
+}
+
+[data-testid="stMain"] p {
+    line-height: 1.65;
+}
+
+
+/* Sidebar */
+
+[data-testid="stSidebar"] h1 {
+    font-size: 1.65rem;
+    font-weight: 750;
+    color: #FFFFFF;
+}
+
+[data-testid="stSidebar"] h3 {
+    font-size: 1.1rem;
+    font-weight: 650;
+    color: #FFFFFF;
+}
+
+[data-testid="stSidebar"] p {
+    font-size: 0.98rem;
+    line-height: 1.55;
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    font-size: 0.9rem;
+    color: #C5D4EA;
+}
+
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #E2E8F0;
+}
+
+[data-testid="stSidebar"] button {
+    min-height: 48px;
+    border-radius: 12px;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: #395173;
+    margin: 0.8rem 0;
+}
+
+
+/* Welcome banner */
+
+.navdesk-welcome {
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(45, 212, 191, 0.24),
+            transparent 35%
+        ),
+        linear-gradient(125deg, #10213D 0%, #17447C 100%);
+    padding: 2rem;
+    border-radius: 20px;
+    margin: 0.3rem 0 0.8rem;
+}
+
+.navdesk-welcome .welcome-label {
+    color: #99F6E4;
+    font-size: 0.85rem;
+    font-weight: 650;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.7rem;
+}
+
+.navdesk-welcome .welcome-title {
+    color: #FFFFFF;
+    font-size: clamp(1.45rem, 2.8vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+}
+
+.navdesk-welcome .welcome-description {
+    color: #DBEAFE;
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 660px;
+}
+
+
+/* Quick action buttons */
+
+.st-key-quick_actions button {
+    background-color: #FFFFFF;
+    color: #14213D;
+    border: 1px solid #DCE4EF;
+    border-radius: 16px;
+    min-height: 88px;
+    padding: 1rem;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.st-key-quick_actions button p {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.st-key-quick_actions button:not(:disabled):hover {
+    background-color: #EFF6FF;
+    border-color: #2563EB;
+    color: #1D4ED8;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    transform: translateY(-2px);
+}
+
+
+/* Ticket button */
+
+.st-key-create_ticket button {
+    min-height: 55px;
+    border-radius: 14px;
+}
+
+
+/* Chat messages */
+
+[data-testid="stChatMessage"] {
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1.1rem;
+    margin-bottom: 0.5rem;
+    background-color: #FFFFFF;
+}
+
+[data-testid="stChatMessage"] p {
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+
+/* Chat input */
+
+[data-testid="stChatInput"] {
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+
+[data-testid="stChatInput"] textarea {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+
+/* Mobile and smaller screens */
+
+@media (max-width: 768px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 2rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .navdesk-welcome {
+        padding: 1.3rem;
+        border-radius: 16px;
+    }
+
+    .st-key-quick_actions button {
+        min-height: 64px;
+    }
+
+    [data-testid="stChatMessage"] {
+        padding: 0.85rem;
+    }
+}
+
+
+/* Respect reduced-motion accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .st-key-quick_actions button {
+        transition: none;
+    }
+
+    .st-key-quick_actions button:not(:disabled):hover {
+        transform: none;
+    }
+}
