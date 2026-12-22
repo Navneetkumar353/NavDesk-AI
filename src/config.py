@@ -59,10 +59,6 @@ VOICE_MAX_SESSION_SECONDS = int(
     os.getenv("VOICE_MAX_SESSION_SECONDS", "180")
 )
 
-VOICE_IDLE_TIMEOUT_SECONDS = int(
-    os.getenv("VOICE_IDLE_TIMEOUT_SECONDS", "45")
-)
-
 
 # Demo employee identities
 EMPLOYEE_IDS = [

@@ -54,13 +54,27 @@ Under development.
 - Approved organizational support contact preservation.
 - End-to-end guardrail evaluation.
 - Automated verification of restricted tool execution.
+- Responsive Streamlit employee helpdesk interface.
+- Text chat integration with LangGraph.
+- Expandable policy source citations.
+- Employee-specific conversation isolation.
+- Real-time browser voice conversations using LiveKit.
+- Deepgram Nova-3 speech recognition.
+- Deepgram Aura-2 Jupiter speech synthesis.
+- Domain-specific speech recognition vocabulary.
+- Silero voice activity detection.
+- Automatic turn detection and interruption handling.
+- Animated voice assistant with audio-reactive waveform.
+- Microphone controls and voice session timeout.
+- Post-session conversation transcripts.
+- Privacy filtering for voice transcripts.
+- Automated Streamlit and transcript regression tests.
 
 ### Upcoming
 
-- Streamlit user interface.
-- Voice input and output.
-- Optional mock support ticket creation.
+- Support ticket creation through Monday.com.
 - Application containerization.
+- Cross-device and deployment testing.
 - Final end-to-end evaluation and presentation.
 
 ## Project features
@@ -74,7 +88,8 @@ Under development.
 - Personally identifiable information filtering.
 - HR and IT domain restrictions.
 - Text and voice interactions.
-- Optional mock support ticket creation.
+- Real-time voice conversations with post-session transcripts.
+- Unified text and voice conversation history.
 
 ## Technology stack
 
@@ -91,8 +106,15 @@ Under development.
 | MCP client | LangChain MCP Adapters |
 | Database driver | Psycopg |
 | User interface | Streamlit |
-| Speech-to-text | OpenAI transcription |
-| Text-to-speech | OpenAI TTS |
+| Browser voice component | JavaScript and LiveKit Client SDK |
+| Real-time audio transport | LiveKit Cloud and WebRTC |
+| Voice orchestration | LiveKit Agents |
+| Speech-to-text | Deepgram Nova-3 |
+| Text-to-speech | Deepgram Aura-2 Jupiter |
+| Voice activity detection | Silero VAD |
+| Turn detection | LiveKit Turn Detector |
+| Interruption handling | LiveKit adaptive interruption handling |
+| Conversation history | Streamlit Session State |
 | Testing | pytest |
 | Containerization | Docker Compose |
 
@@ -100,36 +122,46 @@ Under development.
 
 ```mermaid
 flowchart TD
-    A[Employee] --> B[Streamlit UI]
+    A[Employee] --> B[NavDesk AI - Streamlit]
 
-    B --> C[Text Input]
-    B --> D[Voice Input]
+    B --> C[Text Chat]
+    B --> D[LiveKit Browser Component]
 
-    D --> E[Speech to Text]
+    D <-->|WebRTC| E[LiveKit Cloud]
+    E <--> F[LiveKit Voice Agent]
 
-    C --> F[Input Guardrails]
-    E --> F
+    F --> G[Deepgram Nova-3 STT]
 
-    F -->|Allowed| G[LangGraph Agent]
-    F -->|Blocked| H[Safe Refusal]
+    C --> H[Input Guardrails]
+    G --> H
 
-    G --> I[RAG Tool]
-    G --> J[MCP Client]
+    H -->|Allowed| I[LangGraph Agent]
+    H -->|Restricted| J[Safe Refusal]
 
-    I --> K[(ChromaDB)]
-    J --> L[FastMCP Server]
-    L --> M[(PostgreSQL)]
+    I --> K[Policy Retrieval]
+    I --> L[MCP Client]
 
-    K --> N[Response Generation]
-    M -->|Records| L
-    L -->|Authorized Result| J
-    J -->|Tool Result| N
+    K <--> M[(ChromaDB)]
 
-    N --> O[Output Guardrails]
-    H --> O
+    L <--> N[FastMCP Server]
+    N <--> O[(PostgreSQL)]
 
-    O --> P[Text Response]
-    O --> Q[Text to Speech]
+    K --> P[Response Generation]
+    L --> P
+
+    P --> Q[Output Guardrails]
+    J --> Q
+
+    Q --> R[Text Response and Citations]
+    Q --> S[Deepgram Aura-2 Jupiter TTS]
+
+    R --> B
+    S --> F
+
+    D -->|Completed Transcript| T[Transcript Validation and Redaction]
+
+    T --> U[Streamlit Session State]
+    U --> B
 ```
 
 ## Project structure
@@ -1076,6 +1108,228 @@ The evaluation was conducted using the local development
 environment with PostgreSQL running through Docker Compose
 and ChromaDB using persistent local storage.
 
+## Streamlit employee interface
+
+NavDesk AI provides a responsive browser-based interface for HR and IT
+assistance through text and real-time voice conversations.
+
+### Interface capabilities
+
+- Text-based employee questions.
+- Quick actions for common HR and IT requests.
+- Expandable policy citations.
+- Simulated employee selection.
+- Employee-specific conversation history.
+- Real-time voice sessions.
+- Post-session voice transcripts.
+- New conversation controls.
+
+The employee selector uses synthetic employee records for demonstration.
+Production authentication and enterprise identity management are outside
+the current prototype scope.
+
+Changing employees clears the current conversation to prevent previous
+employee messages from appearing under another selected identity.
+
+## Real-time voice assistant
+
+The voice assistant uses LiveKit Agents for real-time conversation
+orchestration and Deepgram for speech recognition and synthesis.
+
+The Python voice worker runs separately from the Streamlit application.
+LiveKit Cloud manages real-time audio communication between the browser
+and the worker.
+
+### Voice processing pipeline
+
+```mermaid
+flowchart TD
+    A[Employee Microphone] --> B[LiveKit WebRTC]
+    B --> C[Silero Voice Activity Detection]
+    C --> D[Deepgram Nova-3]
+    D --> E[Turn Detection]
+    E --> F[Existing LangGraph Agent]
+    F --> G[Guardrail-Filtered Response]
+    G --> H[Deepgram Aura-2 Jupiter]
+    H --> I[LiveKit WebRTC]
+    I --> J[Employee Speaker]
+```
+
+### Voice features
+
+- Continuous real-time voice interaction.
+- Automatic speech recognition.
+- Automatic conversation turn detection.
+- Adaptive interruption handling.
+- Domain-specific speech recognition vocabulary.
+- Audio-reactive assistant visualization.
+- Listening, thinking, speaking and muted indicators.
+- Microphone mute and unmute controls.
+- Configurable maximum session duration.
+- Manual session termination.
+- Automatic microphone and audio cleanup.
+- Post-session conversation transcripts.
+
+### Voice configuration
+
+Create a LiveKit Cloud project and a Deepgram account.
+
+Add the following variables to the local `.env` file.
+
+```env
+LIVEKIT_URL=wss://your-project.livekit.cloud
+LIVEKIT_API_KEY=
+LIVEKIT_API_SECRET=
+
+DEEPGRAM_API_KEY=
+DEEPGRAM_STT_MODEL=nova-3
+DEEPGRAM_TTS_MODEL=aura-2-jupiter-en
+
+VOICE_MAX_SESSION_SECONDS=180
+```
+
+Keep API credentials outside version control.
+
+The browser receives a restricted, short-lived LiveKit participant token.
+LiveKit API secrets and Deepgram credentials remain on the backend.
+
+Voice provider usage may incur charges depending on the account plan,
+available credits and service usage.
+
+### Running the application locally
+
+Complete the database setup and policy ingestion steps before starting
+the application.
+
+Activate the Python virtual environment in each terminal.
+
+#### Terminal 1 — PostgreSQL
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+#### Terminal 2 — Voice worker
+
+Download required plugin resources when setting up the environment
+for the first time.
+
+```powershell
+python -m livekit.agents download-files
+```
+
+Start the voice worker using the tested development command.
+
+```powershell
+python -m src.voice.worker dev
+```
+
+Wait for the worker registration message before starting a voice session.
+
+#### Terminal 3 — Streamlit
+
+```powershell
+python -m streamlit run app.py
+```
+
+Open the application at:
+
+```text
+http://localhost:8501
+```
+
+Browser microphone access requires permission and a secure browser
+context. Use HTTPS when accessing the application from other devices.
+
+### Using voice mode
+
+1. Select a demo employee.
+2. Click Start voice.
+3. Grant microphone permission when prompted.
+4. Wait for the listening indicator.
+5. Ask an HR or IT question.
+6. Speak naturally or interrupt the current response.
+7. Click End session to return to the conversation history.
+
+Example questions:
+
+- What is my department?
+- What is my current leave balance?
+- How many annual leave days do I have remaining?
+- Can I work from home twice a week?
+- How can I request VPN access?
+- How do I reset my company password?
+
+### Speech recognition customization
+
+Deepgram Nova-3 keyterm prompting provides additional context for
+domain-specific HR and IT terminology.
+
+Examples include:
+
+- Leave balance
+- Annual leave
+- Sick leave
+- VPN access
+- Password reset
+- Employee benefits
+
+Speech recognition accuracy can vary with pronunciation, microphone
+quality and background noise. Ambiguous requests may require clarification.
+
+### Voice transcript processing
+
+LiveKit transcription streams provide employee and assistant speech text.
+
+The browser component collects finalized transcription segments during
+the active conversation.
+
+When the session ends:
+
+1. The browser sends the available transcript to Streamlit.
+2. The application validates the active room identifier.
+3. Unsupported roles and malformed messages are discarded.
+4. Consecutive unfinished fragments from the same speaker are combined
+   using a punctuation-based heuristic.
+5. Existing privacy redaction rules are applied.
+6. Filtered messages are appended to the conversation history.
+
+Voice transcripts are rendered as plain text and identified with a
+microphone indicator.
+
+Displaying a completed transcript does not trigger another LangGraph
+execution, model generation request or MCP tool invocation.
+
+### Privacy and session management
+
+- Raw audio recording is disabled in the voice worker.
+- Application conversation history is maintained in Streamlit session state.
+- The application does not intentionally persist transcripts to a database.
+- Recognized sensitive employee information is redacted before being
+  added to chat history.
+- Approved organizational support contacts remain available.
+- Employee switching clears the current conversation history.
+- Voice sessions use separate room identifiers.
+- The browser enforces a configurable maximum session duration.
+
+Live audio and transcription processing involve external service providers.
+Provider-side data processing and retention depend on their respective
+account configurations and policies.
+
+### Current voice limitations
+
+- English-language voice interaction.
+- Speech recognition may occasionally misinterpret terminology.
+- Voice conversations display available finalized transcription segments.
+- Interrupted responses may produce partial transcripts.
+- Session expiration can interrupt an active spoken response.
+- Voice transcripts currently do not include policy citation metadata.
+- Conversation history is temporary.
+- Session duration is enforced by the browser.
+- Production authentication and server-enforced usage limits are outside
+  the current prototype scope.
+
 ## Automated testing
 
 The project uses pytest for unit testing, integration
@@ -1093,7 +1347,7 @@ python -m pytest -q
 Expected result:
 
 ```text
-206 passed, 9 skipped
+220 passed, 9 skipped
 ```
 
 Standard tests use mocked external dependencies where
@@ -1157,10 +1411,11 @@ finally {
 
 | Test category | Result |
 |---|---:|
-| Standard automated tests | 206 passed |
-| MCP integration tests | 5 passed |
-| Live guardrail evaluation tests | 4 passed |
-| Complete test suite | 215 passed |
+| Standard automated tests | 220 passed |
+| Streamlit tests included in standard suite | 14 passed |
+| Voice transcript tests included in Streamlit suite | 9 passed |
+| MCP integration tests | 5 previously passed |
+| Live guardrail evaluation tests | 4 previously passed |
 
 The test suite covers:
 
@@ -1178,6 +1433,18 @@ The test suite covers:
 - Sensitive information filtering.
 - Approved support contact preservation.
 - End-to-end agent guardrail behavior.
+- Streamlit conversation rendering.
+- Policy citation presentation.
+- Single execution of submitted questions.
+- Employee switching and conversation cleanup.
+- Voice transcript storage and ordering.
+- Combined text and voice conversation history.
+- Voice transcript privacy filtering.
+- Invalid transcript message rejection.
+- Voice room identifier validation.
+- Duplicate session callback prevention.
+- Fragmented transcript reconstruction.
+- Preservation of completed voice questions.
 
 A known third-party ChromaDB deprecation warning is
 present in the Python 3.14 development environment.
