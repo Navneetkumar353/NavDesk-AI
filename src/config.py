@@ -62,3 +62,25 @@ VOICE_MAX_SESSION_SECONDS = int(
 VOICE_IDLE_TIMEOUT_SECONDS = int(
     os.getenv("VOICE_IDLE_TIMEOUT_SECONDS", "45")
 )
+
+
+# Demo employee identities
+EMPLOYEE_IDS = [
+    "E101",
+    "E102",
+    "E103",
+    "E104",
+    "E105",
+    "E106",
+    "E107",
+    "E108",
+    "E109",
+    "E110",
+]
+
+
+# LiveKit agent dispatch
+AGENT_NAME = "navdesk-ai"
+
+# Time allowed for the initial browser connection
+VOICE_TOKEN_TTL_SECONDS = 60

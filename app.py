@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from src.agent.graph import run_agent
+from src.config import EMPLOYEE_IDS
 
 # -------------------------------------------------------------------
 # Page configuration
@@ -28,24 +29,6 @@ BASE_DIR = Path(__file__).resolve().parent
 STYLE_PATH = BASE_DIR / "assets" / "styles.css"
 
 st.html(STYLE_PATH)
-
-
-# -------------------------------------------------------------------
-# Demo employee configuration
-# -------------------------------------------------------------------
-
-EMPLOYEE_IDS = [
-    "E101",
-    "E102",
-    "E103",
-    "E104",
-    "E105",
-    "E106",
-    "E107",
-    "E108",
-    "E109",
-    "E110",
-]
 
 
 # -------------------------------------------------------------------

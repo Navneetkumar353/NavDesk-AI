@@ -7,6 +7,8 @@ import re
 from livekit.agents import AgentServer, JobContext, cli
 
 from src.config import (
+    AGENT_NAME,
+    EMPLOYEE_IDS,
     LIVEKIT_API_KEY,
     LIVEKIT_API_SECRET,
     LIVEKIT_URL,
@@ -19,10 +21,6 @@ from src.voice.agent import (
 
 
 logger = logging.getLogger(__name__)
-
-
-# Explicit LiveKit dispatch name.
-AGENT_NAME = "navdesk-ai"
 
 
 server = AgentServer(
@@ -57,6 +55,9 @@ def get_employee_id(metadata: str) -> str:
 
     if not re.fullmatch(r"E[0-9]{3}", employee_id):
         raise ValueError("Invalid employee ID format.")
+
+    if employee_id not in EMPLOYEE_IDS:
+        raise ValueError("Unknown employee ID.")
 
     return employee_id
 
