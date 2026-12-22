@@ -37,3 +37,28 @@ POSTGRES_PORT = int(os.getenv("POSTGRES_PORT", "5432"))
 POSTGRES_DB = os.getenv("POSTGRES_DB")
 POSTGRES_USER = os.getenv("POSTGRES_USER")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD")
+
+
+# LiveKit configuration
+LIVEKIT_URL = os.getenv("LIVEKIT_URL")
+LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY")
+LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET")
+
+
+# Deepgram configuration
+DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY")
+DEEPGRAM_STT_MODEL = os.getenv("DEEPGRAM_STT_MODEL", "nova-3")
+DEEPGRAM_TTS_MODEL = os.getenv(
+    "DEEPGRAM_TTS_MODEL",
+    "aura-2-jupiter-en",
+)
+
+
+# Voice session configuration
+VOICE_MAX_SESSION_SECONDS = int(
+    os.getenv("VOICE_MAX_SESSION_SECONDS", "180")
+)
+
+VOICE_IDLE_TIMEOUT_SECONDS = int(
+    os.getenv("VOICE_IDLE_TIMEOUT_SECONDS", "45")
+)
