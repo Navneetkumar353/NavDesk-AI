@@ -497,3 +497,75 @@ def test_employee_switch_clears_voice_history(app):
     assert application.session_state["voice_message"] is None
 
     mock_agent.assert_not_awaited()
+
+
+def test_voice_combines_incomplete_fragments(app):
+    """Combine consecutive unfinished fragments from the same speaker."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "How many annual leave",
+            },
+            {
+                "role": "user",
+                "content": "days do I have remaining?",
+            },
+            {
+                "role": "assistant",
+                "content": "You have 8 days remaining.",
+            },
+        ],
+    )
+
+    history = application.session_state["messages"]
+
+    assert len(history) == 2
+
+    assert history[0]["content"] == (
+        "How many annual leave days do I have remaining?"
+    )
+
+    assert history[1]["content"] == (
+        "You have 8 days remaining."
+    )
+
+    mock_agent.assert_not_awaited()
+
+
+def test_voice_preserves_completed_questions(app):
+    """Keep consecutive completed questions separate."""
+
+    application, mock_agent = app
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "What is my department?",
+            },
+            {
+                "role": "user",
+                "content": "What is my leave balance?",
+            },
+        ],
+    )
+
+    history = application.session_state["messages"]
+
+    assert len(history) == 2
+
+    assert history[0]["content"] == (
+        "What is my department?"
+    )
+
+    assert history[1]["content"] == (
+        "What is my leave balance?"
+    )
+
+    mock_agent.assert_not_awaited()

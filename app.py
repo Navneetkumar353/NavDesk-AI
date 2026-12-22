@@ -155,7 +155,7 @@ def start_voice_session() -> None:
 def prepare_voice_messages(
     messages: object,
 ) -> list[dict[str, str]]:
-    """Validate and redact voice messages before displaying them."""
+    """Combine transcript fragments and redact sensitive information."""
 
     if not isinstance(messages, list):
         return []
@@ -182,15 +182,31 @@ def prepare_voice_messages(
         if not content:
             continue
 
-        filtered_content = redact_sensitive_information(
-            content
-        )
+        # Combine consecutive unfinished fragments from the same speaker.
+        if (
+            prepared_messages
+            and prepared_messages[-1]["role"] == role
+            and not prepared_messages[-1]["content"].endswith(
+                (".", "?", "!", "…")
+            )
+        ):
+
+            prepared_messages[-1]["content"] += f" {content}"
+
+            continue
 
         prepared_messages.append({
             "role": role,
-            "content": filtered_content,
+            "content": content,
             "channel": "voice",
         })
+
+    # Apply privacy filtering after combining fragments.
+    for message in prepared_messages:
+
+        message["content"] = redact_sensitive_information(
+            message["content"]
+        )
 
     return prepared_messages
 
