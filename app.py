@@ -6,7 +6,15 @@ from pathlib import Path
 import streamlit as st
 
 from src.agent.graph import run_agent
-from src.config import EMPLOYEE_IDS
+
+from src.config import (
+    DEEPGRAM_API_KEY,
+    EMPLOYEE_IDS,
+    VOICE_MAX_SESSION_SECONDS,
+)
+
+from src.voice.component import voice_component
+from src.voice.token import create_voice_token
 
 # -------------------------------------------------------------------
 # Page configuration
@@ -64,7 +72,7 @@ SUGGESTED_QUESTIONS = [
 # -------------------------------------------------------------------
 
 def initialize_session() -> None:
-    """Initialize conversation state for the current browser session."""
+    """Initialize application state for the current browser session."""
 
     if "employee_id" not in st.session_state:
         st.session_state.employee_id = "E102"
@@ -75,12 +83,21 @@ def initialize_session() -> None:
     if "pending_question" not in st.session_state:
         st.session_state.pending_question = None
 
+    if "voice_connection" not in st.session_state:
+        st.session_state.voice_connection = None
+
+    if "voice_message" not in st.session_state:
+        st.session_state.voice_message = None
+
 
 def clear_conversation() -> None:
-    """Clear the current conversation and pending question."""
+    """Clear conversation history and reset the active voice component."""
 
     st.session_state.messages = []
     st.session_state.pending_question = None
+
+    st.session_state.voice_connection = None
+    st.session_state.voice_message = None
 
 
 def submit_question(question: str) -> None:
@@ -96,6 +113,98 @@ def submit_chat() -> None:
     """Capture a question submitted through the chat input."""
 
     submit_question(st.session_state.chat_prompt)
+
+
+# -------------------------------------------------------------------
+# Voice session controls
+# -------------------------------------------------------------------
+
+def start_voice_session() -> None:
+    """Prepare a temporary LiveKit connection for the selected employee."""
+
+    if st.session_state.voice_connection is not None:
+        return
+
+    st.session_state.voice_message = None
+
+    if not DEEPGRAM_API_KEY:
+        st.session_state.voice_message = (
+            "Voice services are not configured."
+        )
+        return
+
+    try:
+        connection = create_voice_token(
+            employee_id=st.session_state.employee_id
+        )
+
+        st.session_state.voice_connection = connection
+
+    except ValueError:
+        st.session_state.voice_message = (
+            "Voice configuration is unavailable. "
+            "Please check the application settings."
+        )
+
+    except Exception:
+        st.session_state.voice_message = (
+            "Unable to prepare a voice session."
+        )
+
+
+def end_voice_session() -> None:
+    """Clear connection information after browser disconnection."""
+
+    connection = st.session_state.voice_connection
+
+    if connection is None:
+        return
+
+    component_key = f"voice_{connection['room_name']}"
+
+    component_state = st.session_state.get(component_key, {})
+
+    reason = component_state.get("ended")
+
+    st.session_state.voice_connection = None
+
+    st.session_state.voice_message = (
+        reason or "Voice session ended."
+    )
+
+
+def render_voice_controls() -> None:
+    """Display voice controls for the current employee."""
+
+    st.subheader("Voice assistant")
+
+    connection = st.session_state.voice_connection
+
+    if connection is None:
+
+        st.button(
+            "Start voice",
+            icon=":material/mic:",
+            type="primary",
+            width="stretch",
+            on_click=start_voice_session,
+        )
+
+        st.caption(
+            f"Maximum session: {VOICE_MAX_SESSION_SECONDS} seconds"
+        )
+
+        if st.session_state.voice_message:
+            st.info(st.session_state.voice_message)
+
+    else:
+
+        voice_component(
+            key=f"voice_{connection['room_name']}",
+            connection=connection,
+            max_seconds=VOICE_MAX_SESSION_SECONDS,
+            on_ended=end_voice_session,
+        )
 
 
 # -------------------------------------------------------------------
@@ -135,16 +244,7 @@ def render_sidebar() -> None:
 
         st.divider()
 
-        st.subheader("Voice assistant")
-
-        st.button(
-            "Start voice",
-            icon=":material/mic:",
-            width="stretch",
-            disabled=True,
-        )
-
-        st.caption("Voice session disconnected")
+        render_voice_controls()
 
         st.divider()
 
