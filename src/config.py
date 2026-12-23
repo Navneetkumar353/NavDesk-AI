@@ -86,3 +86,14 @@ VOICE_TOKEN_TTL_SECONDS = 60
 MONDAY_API_TOKEN = os.getenv("MONDAY_API_TOKEN")
 
 MONDAY_BOARD_ID = os.getenv("MONDAY_BOARD_ID")
+
+MONDAY_GROUP_ID = os.getenv("MONDAY_GROUP_ID")
+
+
+MONDAY_COLUMN_IDS = {
+    "employee_id": os.getenv("MONDAY_EMPLOYEE_COLUMN_ID"),
+    "category": os.getenv("MONDAY_CATEGORY_COLUMN_ID"),
+    "priority": os.getenv("MONDAY_PRIORITY_COLUMN_ID"),
+    "status": os.getenv("MONDAY_STATUS_COLUMN_ID"),
+    "description": os.getenv("MONDAY_DESCRIPTION_COLUMN_ID"),
+}
