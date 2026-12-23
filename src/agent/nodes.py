@@ -1,6 +1,7 @@
 """Workflow nodes for the HR and IT Helpdesk agent."""
 
 from src.agent.state import AgentState
+from src.agent.tickets import prepare_ticket_draft
 from src.guardrails.input import (
     classify_intent,
     is_prompt_injection,
@@ -29,6 +30,23 @@ CLASSIFICATION_UNAVAILABLE = (
 POLICY_UNAVAILABLE = (
     "I couldn't access the company policies right now. "
     "Please try again later."
+)
+
+TICKET_PREPARATION_UNAVAILABLE = (
+    "I couldn't prepare your support ticket right now. "
+    "Please try again later."
+)
+
+TICKET_DETAILS_REQUIRED = (
+    "Could you describe the issue you would like to report? "
+    "Please include what happened and any relevant details "
+    "so I can prepare your support ticket."
+)
+
+TICKET_REVIEW_REQUIRED = (
+    "I've prepared a support ticket for your review. "
+    "Please check the details and confirm before submission. "
+    "No ticket has been submitted yet."
 )
 
 
@@ -198,5 +216,33 @@ def refuse_request(state: AgentState) -> dict:
             "For personal information, please ask about your "
             "own records without including an employee ID."
         ),
+        "sources": [],
+    }
+
+
+def prepare_support_ticket(state: AgentState) -> dict:
+    """Prepare a support ticket draft for employee review."""
+
+    question = state["question"]
+
+    try:
+        ticket = prepare_ticket_draft(question)
+
+    except Exception:
+        return {
+            "answer": TICKET_PREPARATION_UNAVAILABLE,
+            "sources": [],
+            "error": "ticket_preparation_unavailable",
+        }
+
+    if ticket is None:
+        return {
+            "answer": TICKET_DETAILS_REQUIRED,
+            "sources": [],
+        }
+
+    return {
+        "answer": TICKET_REVIEW_REQUIRED,
+        "ticket_draft": ticket,
         "sources": [],
     }

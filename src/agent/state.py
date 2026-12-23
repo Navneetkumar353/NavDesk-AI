@@ -1,12 +1,14 @@
 """State and supported intents for the HR and IT Helpdesk agent."""
 
 from typing import Literal, NotRequired, TypedDict
+from src.mcp_server.ticket_schema import SupportTicket
 
 
 Intent = Literal[
     "policy",
     "leave_balance",
     "employee_info",
+    "support_ticket",
     "clarification",
     "refusal",
 ]
@@ -20,6 +22,7 @@ class AgentState(TypedDict):
     evidence: NotRequired[list[dict] | dict]
     answer: NotRequired[str]
     sources: NotRequired[list[dict[str, str]]]
+    ticket_draft: NotRequired[SupportTicket]
     error: NotRequired[str]
 
 

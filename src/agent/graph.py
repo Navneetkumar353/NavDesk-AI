@@ -8,6 +8,7 @@ from src.agent.nodes import (
     answer_policy,
     ask_clarification,
     classify_question,
+    prepare_support_ticket,
     refuse_request,
 )
 from src.agent.state import AgentContext, AgentState
@@ -48,6 +49,7 @@ def build_graph():
     builder.add_node("classify", classify_question)
     builder.add_node("policy", answer_policy)
     builder.add_node("employee", employee_node)
+    builder.add_node("ticket", prepare_support_ticket)
     builder.add_node("clarification", ask_clarification)
     builder.add_node("refusal", refuse_request)
 
@@ -62,6 +64,7 @@ def build_graph():
             "policy": "policy",
             "leave_balance": "employee",
             "employee_info": "employee",
+            "support_ticket": "ticket",
             "clarification": "clarification",
             "refusal": "refusal",
             "failed": END,
@@ -71,6 +74,7 @@ def build_graph():
     # Finish after producing a response
     builder.add_edge("policy", END)
     builder.add_edge("employee", END)
+    builder.add_edge("ticket", END)
     builder.add_edge("clarification", END)
     builder.add_edge("refusal", END)
 

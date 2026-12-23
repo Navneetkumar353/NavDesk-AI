@@ -18,10 +18,13 @@ from src.guardrails.input import (
         "policy",
         "leave_balance",
         "employee_info",
+        "support_ticket",
         "clarification",
         "refusal",
     ],
 )
+
+
 def test_supported_intents(intent):
     """Accept all supported classification categories."""
 
