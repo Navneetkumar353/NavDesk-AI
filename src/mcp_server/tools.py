@@ -1,9 +1,11 @@
-"""Employee information and leave balance tools."""
+"""Employee information, leave balance and support ticket tools."""
 
 import os
 import re
 
 from src.mcp_server.database import get_connection
+from src.mcp_server.monday_client import create_monday_ticket
+from src.mcp_server.ticket_schema import SupportTicket
 
 
 def _get_current_employee_id() -> str:
@@ -66,3 +68,20 @@ def get_leave_balance() -> dict[str, int]:
         raise LookupError("Leave balance record not found.")
 
     return result
+
+
+def create_support_ticket(
+    ticket: SupportTicket,
+) -> dict[str, str]:
+    """Create a support ticket for the current employee."""
+
+    employee_id = _get_current_employee_id()
+
+    ticket_id = create_monday_ticket(
+        ticket=ticket,
+        employee_id=employee_id,
+    )
+
+    return {
+        "ticket_id": ticket_id,
+    }
