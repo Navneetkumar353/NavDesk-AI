@@ -80,3 +80,9 @@ AGENT_NAME = "navdesk-ai"
 
 # Time allowed for the initial browser connection
 VOICE_TOKEN_TTL_SECONDS = 60
+
+# Monday.com support ticket configuration
+
+MONDAY_API_TOKEN = os.getenv("MONDAY_API_TOKEN")
+
+MONDAY_BOARD_ID = os.getenv("MONDAY_BOARD_ID")
