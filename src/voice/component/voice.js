@@ -185,6 +185,8 @@ export default function (component) {
 
     const transcript = new Map();
 
+    let ticketDraft = null;
+
 
     let ended = false;
     let muted = false;
@@ -453,11 +455,13 @@ export default function (component) {
                 room_name: data.room_name,
                 reason: reason,
                 messages: messages,
+                ticket_draft: ticketDraft,
             });
         }
 
 
         transcript.clear();
+        ticketDraft = null;
     }
 
 
@@ -566,6 +570,69 @@ export default function (component) {
             );
         }
     );
+
+
+    // -------------------------------------------------------
+    // Receive support ticket drafts from the voice agent
+    // -------------------------------------------------------
+
+
+    room.registerTextStreamHandler(
+        "navdesk.ticket_draft",
+        async (reader, participantInfo) => {
+
+            try {
+
+                const participant =
+                    room.remoteParticipants.get(
+                        participantInfo.identity
+                    );
+
+
+                if (
+                    ended ||
+                    participant?.kind !== ParticipantKind.AGENT
+                ) {
+                    return;
+                }
+
+
+                const text = (await reader.readAll()).trim();
+
+
+                if (ended || !text) {
+                    return;
+                }
+
+
+                const draft = JSON.parse(text);
+
+
+                if (
+                    !draft ||
+                    typeof draft !== "object" ||
+                    Array.isArray(draft)
+                ) {
+                    return;
+                }
+
+
+                ticketDraft = draft;
+
+
+                console.info(
+                    "[NavDesk] Support ticket draft received."
+                );
+
+            } catch {
+
+                console.warn(
+                    "[NavDesk] Unable to receive ticket draft."
+                );
+            }
+        }
+    );
+
 
 
     // -------------------------------------------------------

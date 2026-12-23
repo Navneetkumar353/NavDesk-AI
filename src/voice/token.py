@@ -54,6 +54,7 @@ def create_voice_token(employee_id: str) -> dict[str, str]:
                 agent_name=AGENT_NAME,
                 metadata=json.dumps({
                     "employee_id": employee_id,
+                    "participant_identity": participant_identity,
                 }),
             )
         ]

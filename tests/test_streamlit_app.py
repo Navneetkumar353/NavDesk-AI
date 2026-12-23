@@ -203,6 +203,8 @@ def simulate_voice_session(
     *,
     payload_room="test-room",
     repeat_callback=False,
+    ticket_draft=None,
+    connection_employee_id="E102",
 ):
     """Simulate a completed voice session without external API calls."""
 
@@ -210,6 +212,7 @@ def simulate_voice_session(
         "room_name": "test-room",
         "url": "wss://example.invalid",
         "token": "test-token",
+        "employee_id": connection_employee_id,
     }
 
     def mock_voice_component(**kwargs):
@@ -221,6 +224,7 @@ def simulate_voice_session(
                 "room_name": payload_room,
                 "reason": "Conversation ended.",
                 "messages": messages,
+                "ticket_draft": ticket_draft,
             }
         }
 
@@ -790,5 +794,127 @@ def test_employee_switch_clears_ticket_draft(ticket_app):
         application.session_state["pending_ticket"]
         is None
     )
+
+    mock_submit.assert_not_called()
+
+
+def test_voice_ticket_requires_confirmation(ticket_app):
+
+    application, _, mock_submit = ticket_app
+
+    draft = SupportTicket(
+        subject="Company laptop login failure",
+        description=(
+            "My company laptop is stuck on the login screen."
+        ),
+        category="IT",
+        priority="High",
+    )
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": (
+                    "Create a ticket for my laptop login problem."
+                ),
+            },
+        ],
+        ticket_draft=draft.model_dump(),
+    )
+
+    assert not application.exception
+
+    pending = application.session_state["pending_ticket"]
+
+    assert pending is not None
+    assert pending["subject"] == draft.subject
+    assert pending["description"] == draft.description
+    assert pending["category"] == "IT"
+    assert pending["priority"] == "High"
+    assert pending["employee_id"] == "E102"
+
+    mock_submit.assert_not_called()
+
+    application.selectbox(
+        key="ticket_priority"
+    ).select("Medium")
+
+    click_ticket_button(
+        application,
+        "Confirm and submit",
+    )
+
+    assert not application.exception
+
+    mock_submit.assert_awaited_once_with(
+        ticket=draft.model_copy(
+            update={"priority": "Medium"}
+        ),
+        employee_id="E102",
+        confirmed=True,
+    )
+
+    assert application.session_state["pending_ticket"] is None
+
+
+def test_voice_ticket_rejects_invalid_draft(ticket_app):
+
+    application, _, mock_submit = ticket_app
+
+    invalid_draft = {
+        "subject": "VPN",
+        "description": "Issue",
+        "category": "IT",
+        "priority": "High",
+    }
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "Create a VPN support ticket.",
+            },
+        ],
+        ticket_draft=invalid_draft,
+    )
+
+    assert not application.exception
+
+    assert application.session_state["pending_ticket"] is None
+
+    mock_submit.assert_not_called()
+
+
+def test_voice_ticket_rejects_employee_mismatch(ticket_app):
+
+    application, _, mock_submit = ticket_app
+
+    draft = SupportTicket(
+        subject="Incorrect annual leave balance",
+        description=(
+            "My annual leave balance appears incorrect."
+        ),
+        category="HR",
+        priority="Medium",
+    )
+
+    simulate_voice_session(
+        application,
+        [
+            {
+                "role": "user",
+                "content": "Please create an HR support ticket.",
+            },
+        ],
+        ticket_draft=draft.model_dump(),
+        connection_employee_id="E105",
+    )
+
+    assert not application.exception
+
+    assert application.session_state["pending_ticket"] is None
 
     mock_submit.assert_not_called()

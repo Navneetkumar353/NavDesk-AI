@@ -69,6 +69,20 @@ async def entrypoint(ctx: JobContext) -> None:
     try:
         employee_id = get_employee_id(ctx.job.metadata)
 
+        metadata = json.loads(ctx.job.metadata)
+
+        participant_identity = metadata.get(
+            "participant_identity"
+        )
+
+        if (
+            not isinstance(participant_identity, str)
+            or not participant_identity.strip()
+        ):
+            raise ValueError(
+                "Missing voice participant identity."
+            )
+
     except ValueError:
         logger.warning(
             "Rejected voice session with invalid employee metadata."
@@ -86,6 +100,8 @@ async def entrypoint(ctx: JobContext) -> None:
 
     agent = NavDeskAgent(
         employee_id=employee_id,
+        room=ctx.room,
+        participant_identity=participant_identity,
     )
 
     await session.start(

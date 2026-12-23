@@ -1,5 +1,6 @@
 """LiveKit voice interface for the NavDesk AI helpdesk agent."""
 
+from livekit import rtc
 from livekit.agents import (
     Agent,
     AgentSession,
@@ -22,7 +23,12 @@ from src.config import (
 class NavDeskAgent(Agent):
     """Connect completed voice transcripts to the LangGraph agent."""
 
-    def __init__(self, employee_id: str) -> None:
+    def __init__(
+        self,
+        employee_id: str,
+        room: rtc.Room,
+        participant_identity: str,
+    ) -> None:
         """Initialize the voice agent for the selected employee."""
 
         super().__init__(
@@ -33,6 +39,8 @@ class NavDeskAgent(Agent):
         )
 
         self.employee_id = employee_id
+        self.room = room
+        self.participant_identity = participant_identity
 
     async def on_user_turn_completed(
         self,
@@ -54,6 +62,34 @@ class NavDeskAgent(Agent):
             )
 
             answer = result["answer"]
+
+            ticket_draft = result.get("ticket_draft")
+
+            if ticket_draft is not None:
+
+                try:
+                    await self.room.local_participant.send_text(
+                        ticket_draft.model_dump_json(),
+                        topic="navdesk.ticket_draft",
+                        destination_identities=[
+                            self.participant_identity
+                        ],
+                    )
+
+                    answer = (
+                        "I've prepared a support ticket "
+                        "for your review. Please end the "
+                        "voice session to review and "
+                        "submit it."
+                    )
+
+                except Exception:
+                    answer = (
+                        "I couldn't transfer your ticket "
+                        "draft. Please use the support "
+                        "ticket form instead. "
+                        "No ticket has been submitted."
+                    )
 
         except ValueError:
             answer = (

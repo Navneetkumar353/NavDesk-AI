@@ -242,6 +242,8 @@ def start_voice_session() -> None:
             employee_id=st.session_state.employee_id
         )
 
+        connection["employee_id"] = st.session_state.employee_id
+
         st.session_state.voice_connection = connection
 
     except ValueError:
@@ -359,6 +361,30 @@ def end_voice_session() -> None:
 
             if end_reason in allowed_reasons:
                 reason = end_reason
+
+            # Process a ticket draft received during the voice session.
+            raw_draft = payload.get("ticket_draft")
+
+            if (
+                raw_draft is not None
+                and connection.get("employee_id")
+                == st.session_state.employee_id
+                and st.session_state.pending_ticket is None
+            ):
+                try:
+                    draft = SupportTicket.model_validate(raw_draft)
+
+                except ValidationError:
+                    reason = (
+                        "The voice ticket draft could not be loaded. "
+                        "No ticket was submitted."
+                    )
+
+                else:
+                    st.session_state.pending_ticket = {
+                        **draft.model_dump(),
+                        "employee_id": st.session_state.employee_id,
+                    }
 
     st.session_state.voice_message = reason
 
