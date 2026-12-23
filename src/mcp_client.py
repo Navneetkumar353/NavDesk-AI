@@ -38,6 +38,25 @@ def create_mcp_client(employee_id: str) -> MultiServerMCPClient:
         "PYTHON_DOTENV_DISABLED": "1",
     }
 
+    monday_env = {
+        "MONDAY_API_TOKEN": config.MONDAY_API_TOKEN,
+        "MONDAY_BOARD_ID": config.MONDAY_BOARD_ID,
+        "MONDAY_GROUP_ID": config.MONDAY_GROUP_ID,
+        "MONDAY_EMPLOYEE_COLUMN_ID": config.MONDAY_COLUMN_IDS["employee_id"],
+        "MONDAY_CATEGORY_COLUMN_ID": config.MONDAY_COLUMN_IDS["category"],
+        "MONDAY_PRIORITY_COLUMN_ID": config.MONDAY_COLUMN_IDS["priority"],
+        "MONDAY_STATUS_COLUMN_ID": config.MONDAY_COLUMN_IDS["status"],
+        "MONDAY_DESCRIPTION_COLUMN_ID": config.MONDAY_COLUMN_IDS["description"],
+    }
+
+    server_env.update(
+        {
+            key: value
+            for key, value in monday_env.items()
+            if value
+        }
+    )
+
     return MultiServerMCPClient(
         {
             "hr_helpdesk": {
