@@ -4,8 +4,14 @@ import asyncio
 from pathlib import Path
 
 import streamlit as st
+from pydantic import ValidationError
 
 from src.agent.graph import run_agent
+from src.agent.tickets import (
+    TicketSubmissionError,
+    submit_support_ticket,
+)
+from src.mcp_server.ticket_schema import SupportTicket
 from src.guardrails.output import redact_sensitive_information
 
 from src.config import (
@@ -90,15 +96,112 @@ def initialize_session() -> None:
     if "voice_message" not in st.session_state:
         st.session_state.voice_message = None
 
+    if "pending_ticket" not in st.session_state:
+        st.session_state.pending_ticket = None
+
 
 def clear_conversation() -> None:
-    """Clear conversation history and reset the active voice component."""
+    """Clear conversation history, pending tickets and voice state."""
 
     st.session_state.messages = []
     st.session_state.pending_question = None
+    st.session_state.pending_ticket = None
 
     st.session_state.voice_connection = None
     st.session_state.voice_message = None
+
+
+def start_manual_ticket() -> None:
+    """Open an empty support ticket for the current employee."""
+
+    st.session_state.pending_ticket = {
+        "employee_id": st.session_state.employee_id,
+        "subject": "",
+        "description": "",
+        "category": "IT",
+        "priority": "Medium",
+    }
+
+
+def cancel_ticket() -> None:
+    """Discard the pending support ticket."""
+
+    st.session_state.pending_ticket = None
+
+
+def submit_reviewed_ticket(
+    subject: str,
+    description: str,
+    category: str,
+    priority: str,
+) -> None:
+    """Validate and submit an employee-confirmed support ticket."""
+
+    draft = st.session_state.pending_ticket
+    employee_id = st.session_state.employee_id
+
+    if draft is None:
+        return
+
+    if draft["employee_id"] != employee_id:
+        cancel_ticket()
+        st.rerun()
+
+    try:
+        ticket = SupportTicket(
+            subject=subject,
+            description=description,
+            category=category,
+            priority=priority,
+        )
+
+    except ValidationError:
+        st.error(
+            "Please enter a subject containing 5–120 characters "
+            "and a description containing 10–1000 characters."
+        )
+        return
+
+    try:
+        with st.spinner("Submitting your support ticket..."):
+
+            ticket_id = asyncio.run(
+                submit_support_ticket(
+                    ticket=ticket,
+                    employee_id=employee_id,
+                    confirmed=True,
+                )
+            )
+
+    except TicketSubmissionError:
+        st.error(
+            "Support ticket creation could not be confirmed. "
+            "Please check with support before submitting again."
+        )
+        return
+
+    except ValueError:
+        st.error(
+            "Your employee session is invalid. "
+            "Please select a valid employee account."
+        )
+        return
+
+    st.session_state.pending_ticket = None
+
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": (
+            "Your support ticket has been created successfully.\n\n"
+            f"**Ticket ID:** {ticket_id}\n\n"
+            f"**Category:** {ticket.category}\n\n"
+            f"**Priority:** {ticket.priority}\n\n"
+            "Please keep your ticket ID for future reference."
+        ),
+        "sources": [],
+    })
+
+    st.rerun()
 
 
 def submit_question(question: str) -> None:
@@ -275,6 +378,7 @@ def render_voice_controls() -> None:
             type="primary",
             width="stretch",
             on_click=start_voice_session,
+            disabled=st.session_state.pending_ticket is not None,
         )
 
         st.caption(
@@ -417,9 +521,148 @@ def render_welcome() -> None:
         "Create a support ticket",
         icon=":material/confirmation_number:",
         width="stretch",
-        disabled=True,
+        on_click=start_manual_ticket,
         key="create_ticket",
     )
+
+
+# -------------------------------------------------------------------
+# Support ticket review
+# -------------------------------------------------------------------
+
+
+def render_ticket_form() -> None:
+    """Display an editable support ticket for employee review."""
+
+    draft = st.session_state.pending_ticket
+
+    if draft is None:
+        return
+
+    if draft["employee_id"] != st.session_state.employee_id:
+        cancel_ticket()
+        st.rerun()
+
+    categories = ["IT", "HR"]
+
+    priorities = ["Low", "Medium", "High"]
+
+    with st.container(border=True):
+
+        st.subheader(
+            ":material/confirmation_number: Review support ticket"
+        )
+
+        st.write(
+            "Review and edit the ticket details before submission."
+        )
+
+        st.caption(
+            "Review your details carefully. Confirming will "
+            "submit this ticket to Monday.com."
+        )
+
+        st.divider()
+
+        st.markdown(
+            f"**Employee ID:** {draft['employee_id']}"
+        )
+
+        with st.form(
+            key="support_ticket_form",
+            clear_on_submit=False,
+            enter_to_submit=False,
+        ):
+
+            subject = st.text_input(
+                "Subject",
+                value=draft["subject"],
+                placeholder="Briefly describe your issue",
+                max_chars=120,
+                key="ticket_subject",
+            )
+
+            category_column, priority_column = st.columns(2)
+
+            with category_column:
+
+                category = st.selectbox(
+                    "Category",
+                    options=categories,
+                    index=categories.index(
+                        draft["category"]
+                    ),
+                    key="ticket_category",
+                )
+
+            with priority_column:
+
+                priority = st.selectbox(
+                    "Priority",
+                    options=priorities,
+                    index=priorities.index(
+                        draft["priority"]
+                    ),
+                    key="ticket_priority",
+                )
+
+            description = st.text_area(
+                "Description",
+                value=draft["description"],
+                placeholder=(
+                    "Describe what happened, when it started "
+                    "and how it affects your work."
+                ),
+                height=160,
+                max_chars=1000,
+                key="ticket_description",
+            )
+
+            st.caption(
+                ":material/lock: Do not include passwords, "
+                "access tokens or confidential personal information."
+            )
+
+            cancel_column, submit_column = st.columns(2)
+
+            with cancel_column:
+
+                cancelled = st.form_submit_button(
+                    "Cancel",
+                    icon=":material/close:",
+                    width="stretch",
+                )
+
+            with submit_column:
+
+                submitted = st.form_submit_button(
+                    "Confirm and submit",
+                    icon=":material/send:",
+                    type="primary",
+                    width="stretch",
+                )
+
+        if cancelled:
+            cancel_ticket()
+
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": (
+                    "Your support ticket draft has been discarded. "
+                    "No submission was made by cancelling."
+                ),
+                "sources": [],
+            })
+
+            st.rerun()
+
+        if submitted:
+            submit_reviewed_ticket(
+                subject=subject,
+                description=description,
+                category=category,
+                priority=priority,
+            )
 
 
 # -------------------------------------------------------------------
@@ -557,6 +800,14 @@ def process_pending_question() -> None:
             "sources": result.get("sources", []),
         }
 
+        draft = result.get("ticket_draft")
+
+        if draft is not None:
+            st.session_state.pending_ticket = {
+                **draft.model_dump(),
+                "employee_id": employee_id,
+            }
+
     except ValueError:
         assistant_message = {
             "role": "assistant",
@@ -598,13 +849,21 @@ def main() -> None:
         render_voice_screen()
         return
 
-    # Standard text-based conversation interface.
+    # Standard application heading.
     st.title("NavDesk AI")
 
     st.markdown("Your intelligent HR & IT assistant")
 
     st.space("small")
 
+    # Display the support ticket review interface.
+    if st.session_state.pending_ticket is not None:
+
+        render_ticket_form()
+
+        return
+
+    # Standard text-based conversation interface.
     if (
         not st.session_state.messages
         and not st.session_state.pending_question

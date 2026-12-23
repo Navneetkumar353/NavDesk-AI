@@ -7,6 +7,9 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from src.agent.tickets import TicketSubmissionError
+from src.mcp_server.ticket_schema import SupportTicket
+
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 
@@ -569,3 +572,223 @@ def test_voice_preserves_completed_questions(app):
     )
 
     mock_agent.assert_not_awaited()
+
+
+@pytest.fixture
+def ticket_app(app):
+    application, mock_agent = app
+
+    with patch(
+        "src.agent.tickets.submit_support_ticket"
+    ) as mock_submit:
+
+        mock_submit.return_value = "1234567890"
+
+        yield application, mock_agent, mock_submit
+
+
+def click_ticket_button(application, label):
+    button = next(
+        button
+        for button in application.button
+        if button.label == label
+    )
+
+    button.click().run()
+
+    assert not application.exception
+
+
+def test_ticket_rejects_invalid_input(ticket_app):
+    application, _, mock_submit = ticket_app
+
+    application.button(
+        key="create_ticket"
+    ).click().run()
+
+    application.text_input(
+        key="ticket_subject"
+    ).set_value("VPN")
+
+    application.text_area(
+        key="ticket_description"
+    ).set_value("Issue")
+
+    click_ticket_button(
+        application,
+        "Confirm and submit",
+    )
+
+    assert application.error
+
+    assert (
+        "Please enter a subject"
+        in application.error[0].value
+    )
+
+    mock_submit.assert_not_called()
+
+
+def test_ticket_cancellation(ticket_app):
+    application, _, mock_submit = ticket_app
+
+    application.button(
+        key="create_ticket"
+    ).click().run()
+
+    click_ticket_button(
+        application,
+        "Cancel",
+    )
+
+    assert (
+        application.session_state["pending_ticket"]
+        is None
+    )
+
+    messages = application.session_state["messages"]
+
+    assert "discarded" in messages[-1]["content"].lower()
+
+    mock_submit.assert_not_called()
+
+
+def test_ticket_confirmation_submits_once(ticket_app):
+    application, mock_agent, mock_submit = ticket_app
+
+    draft = SupportTicket(
+        subject="Company laptop login failure",
+        description=(
+            "My company laptop is stuck on the login "
+            "screen and I cannot access work applications."
+        ),
+        category="IT",
+        priority="High",
+    )
+
+    mock_agent.return_value = {
+        "answer": "Please review your support ticket.",
+        "sources": [],
+        "ticket_draft": draft,
+    }
+
+    application.chat_input[0].set_value(
+        "Create an IT ticket for my laptop login issue."
+    ).run()
+
+    assert not application.exception
+
+    mock_submit.assert_not_called()
+
+    application.selectbox(
+        key="ticket_priority"
+    ).select("Medium")
+
+    click_ticket_button(
+        application,
+        "Confirm and submit",
+    )
+
+    expected_ticket = draft.model_copy(
+        update={"priority": "Medium"}
+    )
+
+    mock_submit.assert_awaited_once_with(
+        ticket=expected_ticket,
+        employee_id="E102",
+        confirmed=True,
+    )
+
+    assert (
+        application.session_state["pending_ticket"]
+        is None
+    )
+
+    messages = application.session_state["messages"]
+
+    assert "1234567890" in messages[-1]["content"]
+
+    # Rerun without replaying the removed ticket form widgets.
+    application._run()
+
+    assert not application.exception
+
+    assert mock_submit.await_count == 1
+
+
+def test_ticket_submission_failure(ticket_app):
+    application, _, mock_submit = ticket_app
+
+    mock_submit.side_effect = TicketSubmissionError(
+        "PRIVATE_TEST_VALUE"
+    )
+
+    application.button(
+        key="create_ticket"
+    ).click().run()
+
+    application.text_input(
+        key="ticket_subject"
+    ).set_value(
+        "VPN connection failure"
+    )
+
+    application.text_area(
+        key="ticket_description"
+    ).set_value(
+        "Unable to connect to the company VPN."
+    )
+
+    click_ticket_button(
+        application,
+        "Confirm and submit",
+    )
+
+    mock_submit.assert_awaited_once()
+
+    assert application.error
+
+    error_message = application.error[0].value
+
+    assert "could not be confirmed" in error_message.lower()
+
+    assert "PRIVATE_TEST_VALUE" not in error_message
+
+    assert (
+        application.session_state["pending_ticket"]
+        is not None
+    )
+
+    application.run()
+
+    assert not application.exception
+
+    assert mock_submit.await_count == 1
+
+
+def test_employee_switch_clears_ticket_draft(ticket_app):
+    application, _, mock_submit = ticket_app
+
+    application.button(
+        key="create_ticket"
+    ).click().run()
+
+    assert not application.exception
+
+    assert (
+        application.session_state["pending_ticket"]
+        is not None
+    )
+
+    application.selectbox(
+        key="employee_id"
+    ).select("E105").run()
+
+    assert not application.exception
+
+    assert (
+        application.session_state["pending_ticket"]
+        is None
+    )
+
+    mock_submit.assert_not_called()
