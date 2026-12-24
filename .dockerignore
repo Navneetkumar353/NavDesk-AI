@@ -1,52 +1,32 @@
-# Version control
+# Git
 .git
 .gitignore
 
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
-*.pem
-*.key
+
+# Python virtual environments
+.venv/
+venv/
+Virtual_Environment_to_use/
 
 # Python cache
-__pycache__
-**/__pycache__
-*.pyc
+**/__pycache__/
 **/*.pyc
+**/*.pyo
+.pytest_cache/
 
-# Virtual environments
-.venv
-venv
-env
+# Local vector database
+.chroma/
 
-# Testing artifacts
-.pytest_cache
-.coverage
-htmlcov
+# IDE configuration
+.vscode/
+.idea/
 
-# Local database storage
-.chroma
-chroma_db
-postgres_data
-
-# Audio and temporary files
-recordings
-audio_output
-*.wav
-*.mp3
-*.webm
-*.m4a
-*.ogg
-
-# Logs
-logs
+# Local development files
 *.log
-
-# Editor files
-.vscode
-.idea
-
-# Operating system files
 .DS_Store
 Thumbs.db
