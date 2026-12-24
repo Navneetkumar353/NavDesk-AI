@@ -30,3 +30,19 @@ Virtual_Environment_to_use/
 *.log
 .DS_Store
 Thumbs.db
+
+# Additional secrets
+*.pem
+*.key
+
+# Local storage
+chroma_db/
+postgres_data/
+
+# Development artifacts
+env/
+.coverage
+htmlcov/
+recordings/
+audio_output/
+logs/
