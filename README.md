@@ -16,7 +16,9 @@ employee-specific assistance.
 
 ## Project status
 
-Under development.
+Core implementation completed. The application has been
+containerized and verified through automated tests,
+integration evaluations and manual end-to-end testing.
 
 ### Completed
 
@@ -40,7 +42,7 @@ Under development.
 - Personal leave balance and department retrieval.
 - Structured LLM intent classification using Pydantic.
 - LangGraph workflow orchestration.
-- Conditional routing across five supported intents.
+- Conditional routing across six supported intents.
 - Clarification and refusal responses.
 - Controlled service failure handling.
 - End-to-end agent evaluation and latency measurement.
@@ -69,13 +71,23 @@ Under development.
 - Post-session conversation transcripts.
 - Privacy filtering for voice transcripts.
 - Automated Streamlit and transcript regression tests.
+- Monday.com support ticket creation through MCP.
+- AI-generated structured support ticket drafts.
+- Human-in-the-loop ticket review and confirmation.
+- Text and voice support ticket workflows.
+- Docker image packaging.
+- Multi-container Docker Compose orchestration.
+- Persistent PostgreSQL and ChromaDB storage.
+- Docker end-to-end integration testing.
+- Final automated testing and evaluation.
 
-### Upcoming
+### Future improvements
 
-- Support ticket creation through Monday.com.
-- Application containerization.
-- Cross-device and deployment testing.
-- Final end-to-end evaluation and presentation.
+- Production employee authentication and authorization.
+- Server-enforced voice usage limits.
+- Persistent conversation history.
+- Expanded evaluation datasets.
+- Production deployment.
 
 ## Project features
 
@@ -90,6 +102,10 @@ Under development.
 - Text and voice interactions.
 - Real-time voice conversations with post-session transcripts.
 - Unified text and voice conversation history.
+- AI-assisted HR and IT support ticket creation.
+- Human approval before submitting support tickets.
+- Monday.com integration through MCP.
+- Containerized application with persistent data storage.
 
 ## Technology stack
 
@@ -117,51 +133,55 @@ Under development.
 | Conversation history | Streamlit Session State |
 | Testing | pytest |
 | Containerization | Docker Compose |
+| Ticket management | Monday.com |
+| External ticket integration | GraphQL API |
+| Human approval | Streamlit review and confirmation |
+| Application packaging | Docker |
 
 ## Project architecture
 
 ```mermaid
 flowchart TD
-    A[Employee] --> B[NavDesk AI - Streamlit]
+    A[Employee] <--> B[Streamlit Interface]
 
-    B --> C[Text Chat]
-    B --> D[LiveKit Browser Component]
+    B -->|Text Question| C[LangGraph Agent]
+    B <--> D[LiveKit Browser Component]
 
-    D <-->|WebRTC| E[LiveKit Cloud]
-    E <--> F[LiveKit Voice Agent]
-
+    D <-->|WebRTC Audio| E[LiveKit Cloud]
+    E <--> F[LiveKit Voice Worker]
     F --> G[Deepgram Nova-3 STT]
+    G --> C
 
-    C --> H[Input Guardrails]
-    G --> H
+    C --> H[Input Guardrails and Intent Classification]
 
-    H -->|Allowed| I[LangGraph Agent]
-    H -->|Restricted| J[Safe Refusal]
+    H -->|Policy| I[Policy Retrieval]
+    H -->|Employee Information| J[MCP Client]
+    H -->|Support Ticket| K[Structured Ticket Draft]
+    H -->|Restricted Request| L[Safe Refusal]
 
-    I --> K[Policy Retrieval]
-    I --> L[MCP Client]
-
-    K <--> M[(ChromaDB)]
-
-    L <--> N[FastMCP Server]
+    I <--> M[(ChromaDB)]
+    J <--> N[FastMCP Server]
     N <--> O[(PostgreSQL)]
 
-    K --> P[Response Generation]
-    L --> P
+    I --> P[Answer Generation]
+    J --> P
+    L --> Q[Output Guardrails]
+    P --> Q
 
-    P --> Q[Output Guardrails]
-    J --> Q
+    Q -->|Text Response| B
+    Q -->|Voice Response| R[Deepgram Aura-2 Jupiter TTS]
+    R --> F
 
-    Q --> R[Text Response and Citations]
-    Q --> S[Deepgram Aura-2 Jupiter TTS]
+    K -->|Text Draft or Voice Session Handoff| S[Streamlit Ticket Review]
+    S -->|Confirm| T[MCP Ticket Tool]
+    S -->|Cancel| B
 
-    R --> B
-    S --> F
+    T --> U[Monday.com GraphQL API]
+    U -->|Ticket ID| B
 
-    D -->|Completed Transcript| T[Transcript Validation and Redaction]
-
-    T --> U[Streamlit Session State]
-    U --> B
+    D -->|Completed Transcript| V[Transcript Privacy Filtering]
+    V --> W[Streamlit Session State]
+    W --> B
 ```
 
 ## Project structure
@@ -180,11 +200,129 @@ flowchart TD
 │   └── evaluation/
 ├── docs/
 ├── tests/
+├── assets/
+├── .streamlit/
+├── .env.example
+├── app.py
+├── Dockerfile
+├── docker-compose.yml
+├── evaluate_rag.py
+├── evaluate_agent.py
 ├── requirements.txt
 └── requirements-dev.txt
 ```
 
-Empty directories will appear in Git as their files are added.
+## Quick start with Docker
+
+Docker Compose provides a reproducible environment for
+running the complete NavDesk AI application.
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine with Docker Compose.
+- Git.
+- OpenAI API credentials.
+- LiveKit Cloud credentials.
+- Deepgram API credentials.
+- Monday.com API credentials and a support ticket board.
+- Internet connectivity.
+- A browser with microphone access for voice mode.
+
+### Configure environment variables
+
+Copy the environment template.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Complete the credentials and database passwords in `.env`.
+
+Keep this file private.
+
+### Build the application image
+
+```powershell
+docker compose build app
+```
+
+The Streamlit application and voice worker share the same
+Python 3.14.6 Docker image.
+
+### Start PostgreSQL
+
+```powershell
+docker compose up -d --wait db
+```
+
+The database initializes automatically on first startup
+using the supplied synthetic employee dataset.
+
+### Initialize policy indexes
+
+```powershell
+docker compose run --rm --no-deps app python -m src.rag.ingest
+docker compose run --rm --no-deps voice-worker python -m src.rag.ingest
+```
+
+Each application process has its own persistent ChromaDB
+volume. Incremental ingestion reuses existing embeddings
+when policy content is unchanged.
+
+### Start NavDesk AI
+
+```powershell
+docker compose up -d --no-build
+docker compose ps
+```
+
+Open http://localhost:8501 in your browser.
+
+### Docker services
+
+| Service | Responsibility |
+|---|---|
+| app | Streamlit application |
+| voice-worker | LiveKit real-time voice processing |
+| db | PostgreSQL database |
+
+### Persistent storage
+
+| Volume | Contents |
+|---|---|
+| postgres_data | Employee records |
+| app_chroma | Streamlit policy vector index |
+| voice_chroma | Voice worker policy vector index |
+
+### Stop the application
+
+```powershell
+docker compose stop
+```
+
+To remove containers while retaining stored data:
+
+```powershell
+docker compose down
+```
+
+Avoid `docker compose down -v` unless you intend to delete
+the persistent database and vector indexes.
+
+### Troubleshooting
+
+```powershell
+docker compose ps
+docker compose logs --tail=50 app
+docker compose logs --tail=50 voice-worker
+docker compose logs --tail=50 db
+```
+
+For voice functionality, ensure the worker has successfully
+registered with LiveKit Cloud.
+
+The default Docker configuration binds Streamlit to localhost.
+Remote browser microphone access requires an HTTPS endpoint.
 
 ## Development setup
 
@@ -194,8 +332,9 @@ Empty directories will appear in Git as their files are added.
 - uv
 - Git
 
-Docker Compose and OpenAI API access will be required
-for subsequent application features.
+Docker Compose and the external API credentials documented
+in the Docker quick-start section are required for the
+complete application.
 
 ### Create a virtual environment
 
@@ -212,7 +351,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
 ### Configure environment variables
 
 Copy `.env.example` to `.env` and configure the required
-credentials as features are introduced.
+application credentials.
 
 ```powershell
 Copy-Item .env.example .env
@@ -224,8 +363,8 @@ Copy-Item .env.example .env
 .venv\Scripts\python.exe -m pytest -v
 ```
 
-The current tests verify the Python version and project
-package imports.
+The standard test suite covers application components,
+guardrails, tool execution and user interface behavior.
 
 ## Retrieval-Augmented Generation (RAG)
 
@@ -528,7 +667,7 @@ departments and leave balances.
 The application account cannot directly retrieve employee
 names or email addresses, or modify employee leave records.
 
-Employee-level access restrictions will be implemented
+Employee-level access restrictions are implemented
 within the MCP server.
 
 ### Demonstration employee
@@ -587,6 +726,7 @@ with the application through STDIO using LangChain MCP Adapters.
 |---|---|
 | `get_employee_info()` | Retrieve the current employee's department |
 | `get_leave_balance()` | Retrieve remaining annual and sick leave |
+| `create_support_ticket(ticket)` | Create an approved support ticket for the current employee |
 
 ### Architecture
 
@@ -658,6 +798,7 @@ company policies with MCP-based access to employee records.
 | `employee_info` | Retrieve the current employee's department |
 | `clarification` | Request additional information for unclear questions |
 | `refusal` | Decline unsupported or unauthorized requests |
+| `support_ticket` | Prepare a structured support ticket draft for employee review |
 
 ### Agent workflow
 
@@ -671,6 +812,7 @@ flowchart TD
     B -->|Clarification| E[Request Clarification]
     B -->|Refusal| F[Decline Request]
     B -->|Classification Failure| G[Safe Error Response]
+    B -->|Support Ticket| T[Prepare Support Ticket Draft]
 
     C --> H[ChromaDB]
     H --> I[Grounded Answer with Citations]
@@ -685,6 +827,7 @@ flowchart TD
     E --> N
     F --> N
     G --> N
+    T --> N
 ```
 
 ### Agent components
@@ -710,6 +853,7 @@ Each agent execution maintains the following information.
 | `answer` | Generated or formatted response |
 | `sources` | Verified policy references |
 | `error` | Optional controlled service failure identifier |
+| `ticket_draft` | Validated support ticket details awaiting employee review |
 
 The employee identity is supplied separately through
 LangGraph runtime context.
@@ -794,7 +938,7 @@ sessions and authorization controls.
 
 ## Data and privacy
 
-The application will use fictional company policies and
+The application uses fictional company policies and
 synthetic employee records.
 
 The MVP uses simulated employee identities and is intended
@@ -1100,13 +1244,13 @@ The following results were measured using the revised
 | Citation check pass rate | 100.00% |
 | Correct abstentions | 1/1 |
 | Overall pass rate | 100.00% |
-| Average response latency | 4.38 seconds |
-| Minimum response latency | 0.84 seconds |
-| Maximum response latency | 8.59 seconds |
+| Average response latency | 2.00 seconds |
+| Minimum response latency | 0.00 seconds |
+| Maximum response latency | 3.45 seconds |
 
-The evaluation was conducted using the local development
-environment with PostgreSQL running through Docker Compose
-and ChromaDB using persistent local storage.
+The evaluation was conducted on 24 December 2026 inside
+the Dockerized application, using the ten-question
+synthetic evaluation dataset.
 
 ## Streamlit employee interface
 
@@ -1206,7 +1350,7 @@ Activate the Python virtual environment in each terminal.
 #### Terminal 1 — PostgreSQL
 
 ```powershell
-docker compose up -d
+docker compose up -d db
 docker compose ps
 ```
 
@@ -1330,6 +1474,91 @@ account configurations and policies.
 - Production authentication and server-enforced usage limits are outside
   the current prototype scope.
 
+## Monday.com support ticket integration
+
+NavDesk AI supports creating HR and IT support tickets
+from both text and real-time voice conversations.
+
+The integration uses LangGraph for ticket preparation,
+Pydantic for structured validation, MCP for tool execution
+and the Monday.com GraphQL API for ticket submission.
+
+### Ticket creation workflow
+
+1. The employee describes a support issue.
+2. LangGraph prepares a structured ticket draft.
+3. Streamlit displays the editable ticket details.
+4. The employee confirms or cancels the request.
+5. The confirmed request is submitted through MCP.
+6. Monday.com returns the created ticket ID.
+
+Voice-generated drafts are transferred to Streamlit
+for review after the voice session ends.
+
+### Configure the Monday.com board
+
+Create a support ticket board with the following columns.
+
+| Column | Type | Values |
+|---|---|---|
+| Ticket subject | Item name | Issue summary |
+| Employee ID | Text | Employee identifier |
+| Category | Status | HR, IT |
+| Priority | Status | Low, Medium, High |
+| Status | Status | Open |
+| Description | Long Text | Issue details |
+
+Create a group named `Support Tickets`.
+
+Retrieve the board, group and column identifiers using
+the Monday.com Developer Center API playground.
+
+Configure the following variables in `.env`.
+
+```env
+MONDAY_API_TOKEN=
+MONDAY_BOARD_ID=
+MONDAY_GROUP_ID=
+
+MONDAY_EMPLOYEE_COLUMN_ID=
+MONDAY_CATEGORY_COLUMN_ID=
+MONDAY_PRIORITY_COLUMN_ID=
+MONDAY_STATUS_COLUMN_ID=
+MONDAY_DESCRIPTION_COLUMN_ID=
+```
+
+### Ticket validation
+
+| Field | Validation |
+|---|---|
+| Subject | 5–120 characters |
+| Description | 10–1000 characters |
+| Category | HR or IT |
+| Priority | Low, Medium or High |
+| Employee identity | Current application session |
+
+### Safety controls
+
+- Explicit human confirmation before external ticket creation.
+- Employee identity derived from the current session.
+- Structured validation before submission.
+- Sensitive information filtering.
+- Safe handling of external API errors.
+- Pending draft cleanup when switching employees.
+- Protection against repeated submissions during UI reruns.
+
+### Verified scenarios
+
+- Manually entered support tickets.
+- AI-generated text ticket drafts.
+- Voice-generated ticket drafts.
+- Editing ticket information before confirmation.
+- Ticket cancellation.
+- Invalid input rejection.
+- Successful submission and ticket ID retrieval.
+- Employee isolation.
+- Docker-based ticket creation.
+
 ## Automated testing
 
 The project uses pytest for unit testing, integration
@@ -1347,7 +1576,7 @@ python -m pytest -q
 Expected result:
 
 ```text
-220 passed, 9 skipped
+290 passed, 9 skipped, 1 warning
 ```
 
 Standard tests use mocked external dependencies where
@@ -1411,11 +1640,12 @@ finally {
 
 | Test category | Result |
 |---|---:|
-| Standard automated tests | 220 passed |
-| Streamlit tests included in standard suite | 14 passed |
-| Voice transcript tests included in Streamlit suite | 9 passed |
-| MCP integration tests | 5 previously passed |
-| Live guardrail evaluation tests | 4 previously passed |
+| Standard automated tests | 290 passed |
+| Streamlit tests included in standard suite | 22 passed |
+| MCP integration tests | 5 passed |
+| Live guardrail evaluation tests | 4 passed |
+| Complete automated test suite | 299 passed |
+| Known dependency deprecation warnings | 1 |
 
 The test suite covers:
 
