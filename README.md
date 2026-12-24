@@ -16,78 +16,21 @@ employee-specific assistance.
 
 ## Project status
 
-Core implementation completed. The application has been
-containerized and verified through automated tests,
-integration evaluations and manual end-to-end testing.
+NavDesk AI is a fully implemented and locally runnable
+prototype, evaluated through automated testing, live
+integration tests and manual end-to-end verification.
 
-### Completed
-
-- Project requirements and architecture.
-- Python development environment.
-- Six synthetic HR and IT policy documents.
-- PostgreSQL database schema and synthetic employee records.
-- Docker Compose database configuration.
-- Restricted application database permissions.
-- Markdown document loading and validation.
-- Heading-based document chunking.
-- OpenAI embedding generation.
-- Persistent ChromaDB vector storage.
-- Incremental document ingestion.
-- Semantic policy retrieval.
-- Grounded answer generation with verified citations.
-- Missing policy information handling.
-- Standalone RAG evaluation pipeline.
-- FastMCP server and LangChain MCP client integration.
-- Employee-scoped MCP sessions.
-- Personal leave balance and department retrieval.
-- Structured LLM intent classification using Pydantic.
-- LangGraph workflow orchestration.
-- Conditional routing across six supported intents.
-- Clarification and refusal responses.
-- Controlled service failure handling.
-- End-to-end agent evaluation and latency measurement.
-- Automated unit and integration tests.
-- Input validation and question length restrictions.
-- Detection of known prompt injection patterns.
-- Explicit cross-employee request restrictions.
-- HR and IT domain classification.
-- Retrieved document safety instructions and isolation tests.
-- Sensitive employee information redaction.
-- Approved organizational support contact preservation.
-- End-to-end guardrail evaluation.
-- Automated verification of restricted tool execution.
-- Responsive Streamlit employee helpdesk interface.
-- Text chat integration with LangGraph.
-- Expandable policy source citations.
-- Employee-specific conversation isolation.
-- Real-time browser voice conversations using LiveKit.
-- Deepgram Nova-3 speech recognition.
-- Deepgram Aura-2 Jupiter speech synthesis.
-- Domain-specific speech recognition vocabulary.
-- Silero voice activity detection.
-- Automatic turn detection and interruption handling.
-- Animated voice assistant with audio-reactive waveform.
-- Microphone controls and voice session timeout.
-- Post-session conversation transcripts.
-- Privacy filtering for voice transcripts.
-- Automated Streamlit and transcript regression tests.
-- Monday.com support ticket creation through MCP.
-- AI-generated structured support ticket drafts.
-- Human-in-the-loop ticket review and confirmation.
-- Text and voice support ticket workflows.
-- Docker image packaging.
-- Multi-container Docker Compose orchestration.
-- Persistent PostgreSQL and ChromaDB storage.
-- Docker end-to-end integration testing.
-- Final automated testing and evaluation.
-
-### Future improvements
-
-- Production employee authentication and authorization.
-- Server-enforced voice usage limits.
-- Persistent conversation history.
-- Expanded evaluation datasets.
-- Production deployment.
+| Component | Status |
+|---|---|
+| Retrieval-Augmented Generation | Completed |
+| PostgreSQL and MCP integration | Completed |
+| LangGraph agent orchestration | Completed |
+| Privacy guardrails | Completed |
+| Streamlit interface | Completed |
+| Real-time voice assistant | Completed |
+| Monday.com ticket integration | Completed |
+| Docker containerization | Completed |
+| End-to-end evaluation | Completed |
 
 ## Project features
 
@@ -96,7 +39,7 @@ integration evaluations and manual end-to-end testing.
 - Employee-specific information retrieval through MCP.
 - PostgreSQL integration.
 - LangGraph-based agent orchestration.
-- Prompt injection protection.
+- Prompt injection detection and guardrails
 - Personally identifiable information filtering.
 - HR and IT domain restrictions.
 - Text and voice interactions.
@@ -106,6 +49,24 @@ integration evaluations and manual end-to-end testing.
 - Human approval before submitting support tickets.
 - Monday.com integration through MCP.
 - Containerized application with persistent data storage.
+
+## Evaluation highlights
+
+The application was developed and tested using six synthetic
+HR and IT policy documents, 49 indexed policy chunks and
+10 fictional employee records.
+
+| Metric | Result |
+|---|---:|
+| Complete automated test suite | 299 passed |
+| RAG evaluation questions | 6 |
+| RAG Hit Rate@3 | 100% |
+| RAG MRR@3 | 1.0000 |
+| Agent evaluation questions | 10 |
+| Agent overall pass rate | 100% |
+| Average agent response latency | 2.00 seconds |
+
+These results reflect a small, controlled development dataset.
 
 ## Technology stack
 
@@ -227,6 +188,13 @@ running the complete NavDesk AI application.
 - Monday.com API credentials and a support ticket board.
 - Internet connectivity.
 - A browser with microphone access for voice mode.
+
+### Clone the repository
+
+```bash
+git clone https://github.com/Navneetkumar353/NavDesk-AI.git
+cd NavDesk-AI
+```
 
 ### Configure environment variables
 
@@ -730,19 +698,27 @@ with the application through STDIO using LangChain MCP Adapters.
 
 ### Architecture
 
-```text
-Application
-    |
-LangChain MCP Client
-    |
-STDIO
-    |
-FastMCP Server
-    |
-Psycopg
-    |
-PostgreSQL
+```mermaid
+flowchart TD
+    A[Application] --> B[LangChain MCP Client]
+    B <-->|STDIO| C[FastMCP Server]
+
+    C --> D[Employee Information Tools]
+    C --> E[Support Ticket Tool]
+
+    D --> F[Psycopg]
+    F --> G[(PostgreSQL)]
+
+    E --> H[Monday.com GraphQL API]
+    H --> I[Support Ticket Board]
 ```
+
+PostgreSQL handles employee department and leave balance
+lookups. Monday.com handles support ticket creation
+following explicit employee confirmation.
+
+Both integrations are accessed through employee-scoped
+MCP sessions.
 
 ### Employee identity and access control
 
@@ -969,6 +945,7 @@ flowchart TD
     F -->|Employee| H[MCP Pipeline]
     F -->|Ambiguous| I[Clarification]
     F -->|Unsupported| D
+    F -->|Support Ticket| N[Validated Ticket Draft]
 
     G --> J[Grounded Policy Answer]
     H --> K[Authorized Employee Response]
@@ -979,6 +956,11 @@ flowchart TD
     D --> L
 
     L --> M[Filtered Answer]
+
+    N --> O[Employee Review]
+    O -->|Confirm| P[Privacy Filtering and MCP Submission]
+    O -->|Cancel| Q[Discard Draft]
+    P --> R[Monday.com]
 ```
 
 ### Input guardrails
@@ -1675,8 +1657,87 @@ The test suite covers:
 - Duplicate session callback prevention.
 - Fragmented transcript reconstruction.
 - Preservation of completed voice questions.
+- Support ticket schema validation.
+- Monday.com API payload and failure handling.
+- Human approval and ticket cancellation.
+- Duplicate ticket submission prevention.
+- Voice-generated ticket draft validation.
+- Employee-specific ticket isolation.
 
 A known third-party ChromaDB deprecation warning is
 present in the Python 3.14 development environment.
 
 Live model evaluation results may vary between executions.
+
+## Limitations and future improvements
+
+NavDesk AI is a functional prototype developed and evaluated
+using a small synthetic dataset consisting of six HR and IT
+policy documents, 49 indexed document chunks and ten employee
+records.
+
+The reported evaluation metrics reflect performance on the
+current development dataset. Further evaluation is required
+to establish generalization, scalability and reliability
+across larger and more diverse datasets.
+
+### Data and knowledge base
+
+- Expand the knowledge base using larger, authorized
+  organizational datasets.
+- Support additional document formats such as PDF,
+  DOCX and HTML.
+- Integrate enterprise knowledge sources such as
+  SharePoint and Confluence.
+- Introduce automated incremental document synchronization.
+
+### Integration and compatibility
+
+- Extend MCP integrations to additional HR and IT systems.
+- Support multilingual speech recognition and synthesis.
+- Validate compatibility across browsers, operating systems
+  and mobile devices.
+- Support alternative language, embedding and speech models.
+
+### Security and scalability
+
+- Implement production employee authentication and
+  role-based access control.
+- Introduce server-enforced voice session and usage limits.
+- Add persistent, access-controlled conversation history.
+- Evaluate caching and retrieval optimization as usage grows.
+- Introduce production monitoring for latency, reliability
+  and API usage.
+
+### Evaluation
+
+- Expand evaluation datasets with unseen questions,
+  paraphrases and ambiguous requests.
+- Evaluate retrieval quality across larger document collections.
+- Conduct load testing and concurrency evaluation.
+- Measure voice response latency and speech recognition quality
+  across different speaking conditions.
+
+### Future improvements
+
+- Expand the knowledge base using larger, authorized
+  organizational policy datasets.
+- Support additional document formats, including PDF,
+  DOCX and HTML.
+- Connect to enterprise knowledge sources such as
+  SharePoint and Confluence.
+- Support additional HR systems and IT service management
+  platforms through MCP integrations.
+- Introduce incremental synchronization with external
+  knowledge sources.
+- Expand evaluation datasets with ambiguous questions,
+  paraphrases and more challenging retrieval scenarios.
+- Introduce production authentication and role-based
+  access control.
+- Evaluate multilingual speech recognition and synthesis.
+- Extend compatibility across browsers, mobile devices
+  and deployment environments.
+- Evaluate caching and retrieval optimization as data
+  volumes and usage increase.
+- Introduce production monitoring for latency, reliability
+  and API usage.
