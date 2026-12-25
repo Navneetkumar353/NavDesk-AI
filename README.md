@@ -203,6 +203,7 @@ confirms it, and the ticket appears on the Monday.com board.
 ## Project architecture
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A[Employee] <--> B[Streamlit Interface]
 
@@ -443,6 +444,7 @@ to answer HR and IT policy questions with source citations.
 ### RAG architecture
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A[Markdown Policy Documents] --> B[Document Loading]
     B --> C[Heading-Based Chunking]
@@ -800,6 +802,7 @@ with the application through STDIO using LangChain MCP Adapters.
 ### Architecture
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A[Application] --> B[LangChain MCP Client]
     B <-->|STDIO| C[FastMCP Server]
@@ -880,6 +883,7 @@ company policies with MCP-based access to employee records.
 ### Agent workflow
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A([START]) --> B[Classify Question]
 
@@ -1033,6 +1037,7 @@ tool execution and generated responses.
 ### Guardrail architecture
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A[Employee Question] --> B[Input Validation]
     B --> C{Local Restrictions}
@@ -1370,6 +1375,7 @@ and the worker.
 ### Voice processing pipeline
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#3B82F6", "primaryColor": "#DBEAFE", "primaryTextColor": "#0F172A", "primaryBorderColor": "#2563EB", "edgeLabelBackground": "#DBEAFE"}}}%%
 flowchart TD
     A[Employee Microphone] --> B[LiveKit WebRTC]
     B --> C[Silero Voice Activity Detection]
