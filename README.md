@@ -1331,7 +1331,7 @@ The following results were measured using the revised
 | Minimum response latency | 0.00 seconds |
 | Maximum response latency | 4.44 seconds |
 
-The evaluation was conducted on 24 December 2026 inside
+The evaluation was conducted on 25 December 2026 inside
 the Dockerized application, using the ten-question
 synthetic evaluation dataset.
 
