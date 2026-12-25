@@ -1842,3 +1842,10 @@ across larger and more diverse datasets.
   volumes and usage increase.
 - Introduce production monitoring for latency, reliability
   and API usage.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+The bundled LiveKit client library is licensed separately
+under the [Apache License 2.0](src/voice/component/vendor/LICENSE).
