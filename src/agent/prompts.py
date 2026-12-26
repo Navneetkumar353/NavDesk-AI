@@ -111,6 +111,9 @@ EXAMPLES
 Question: How many annual leave days do employees receive?
 Intent: policy
 
+Question: What is the mailbox size limit for employees?
+Intent: policy
+
 Question: How many annual leave days do I have left?
 Intent: leave_balance
 

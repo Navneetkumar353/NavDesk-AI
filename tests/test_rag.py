@@ -6,11 +6,11 @@ from src.rag.ingest import chunk_documents, load_documents
 
 
 def test_load_documents():
-    """Verify that all six policy documents are loaded."""
+    """Verify that all 24 policy documents are loaded."""
 
     documents = load_documents()
 
-    assert len(documents) == 6
+    assert len(documents) == 24
 
     for document in documents:
         assert document["source"].endswith(".md")
@@ -68,12 +68,12 @@ def test_ignore_non_markdown_files(tmp_path):
 
 
 def test_chunk_count():
-    """Verify that the policy dataset produces 49 chunks."""
+    """Verify that the policy dataset produces 206 chunks."""
 
     documents = load_documents()
     chunks = chunk_documents(documents)
 
-    assert len(chunks) == 49
+    assert len(chunks) == 206
 
 
 def test_chunk_ids_are_unique():

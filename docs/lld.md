@@ -134,7 +134,9 @@ nearly exhausted leave balances.
 
 ## 3. Policy document design
 
-The application uses six Markdown documents.
+The application uses 24 Markdown documents. The six original
+documents are listed below. The 18 added documents follow the
+same format.
 
 | Filename | Category |
 |---|---|

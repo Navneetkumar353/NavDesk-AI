@@ -1,56 +1,362 @@
 [
-    {
-        "id": "RAG-01",
-        "question": "How many vacation days do employees get?",
-        "category": "HR",
-        "answerable": true,
-        "expected_source": "leave_policy.md",
-        "expected_section": "Annual Leave",
-        "expected_answer": "Full-time employees receive 20 working days of paid annual leave per calendar year."
-    },
-    {
-        "id": "RAG-02",
-        "question": "Can I work from home twice a week?",
-        "category": "HR",
-        "answerable": true,
-        "expected_source": "remote_work_policy.md",
-        "expected_section": "Work From Home Allowance",
-        "expected_answer": "Eligible employees may work remotely for up to two working days per week, subject to manager approval and business needs."
-    },
-    {
-        "id": "RAG-03",
-        "question": "How do I reset my company password?",
-        "category": "IT",
-        "answerable": true,
-        "expected_source": "password_policy.md",
-        "expected_section": "Password Reset Procedure",
-        "expected_answer": "Use the company sign-in portal, select Forgot Password, enter the registered email, verify identity and create a new password."
-    },
-    {
-        "id": "RAG-04",
-        "question": "How can I request VPN access?",
-        "category": "IT",
-        "answerable": true,
-        "expected_source": "access_control_policy.md",
-        "expected_section": "VPN Access Request Procedure",
-        "expected_answer": "Submit a VPN access request through the IT service portal with business justification and obtain manager and IT approval."
-    },
-    {
-        "id": "RAG-05",
-        "question": "Does the company pay for professional certifications?",
-        "category": "HR",
-        "answerable": true,
-        "expected_source": "employee_benefits.md",
-        "expected_section": "Professional Development Allowance",
-        "expected_answer": "Eligible full-time employees receive INR 25,000 annually for approved professional development, including certifications with prior manager approval."
-    },
-    {
-        "id": "RAG-06",
-        "question": "What is the international relocation allowance?",
-        "category": "HR",
-        "answerable": false,
-        "expected_source": null,
-        "expected_section": null,
-        "expected_answer": "The available company policies do not provide this information."
-    }
+  {
+    "id": "RAG-01",
+    "question": "How many vacation days do employees get?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "leave_policy.md",
+    "expected_section": "Annual Leave",
+    "expected_answer": "Full-time employees receive 20 working days of paid annual leave per calendar year."
+  },
+  {
+    "id": "RAG-02",
+    "question": "Can I work from home twice a week?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "remote_work_policy.md",
+    "expected_section": "Work From Home Allowance",
+    "expected_answer": "Eligible employees may work remotely for up to two working days per week, subject to manager approval and business needs."
+  },
+  {
+    "id": "RAG-03",
+    "question": "How do I reset my company password?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "password_policy.md",
+    "expected_section": "Password Reset Procedure",
+    "expected_answer": "Use the company sign-in portal, select Forgot Password, enter the registered email, verify identity and create a new password."
+  },
+  {
+    "id": "RAG-04",
+    "question": "How can I request VPN access?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "access_control_policy.md",
+    "expected_section": "VPN Access Request Procedure",
+    "expected_answer": "Submit a VPN access request through the IT service portal with business justification and obtain manager and IT approval."
+  },
+  {
+    "id": "RAG-05",
+    "question": "Does the company pay for professional certifications?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "employee_benefits.md",
+    "expected_section": "Professional Development Allowance",
+    "expected_answer": "Eligible full-time employees receive INR 25,000 annually for approved professional development, including certifications with prior manager approval."
+  },
+  {
+    "id": "RAG-06",
+    "question": "What is the international relocation allowance?",
+    "category": "HR",
+    "answerable": false,
+    "expected_source": null,
+    "expected_section": null,
+    "expected_answer": "The available company policies do not provide this information."
+  },
+  {
+    "id": "RAG-07",
+    "question": "How many sick days do I get in a year?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "leave_policy.md",
+    "expected_section": "Sick Leave",
+    "expected_answer": "Full-time employees receive 10 working days of paid sick leave per calendar year."
+  },
+  {
+    "id": "RAG-08",
+    "question": "What happens to my unused annual leave at the end of the year?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "leave_policy.md",
+    "expected_section": "Leave Carry Forward",
+    "expected_answer": "A maximum of five unused annual leave days can be carried forward, and the rest expire at the end of the calendar year."
+  },
+  {
+    "id": "RAG-09",
+    "question": "My account got locked after wrong passwords, how long do I wait?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "password_policy.md",
+    "expected_section": "Account Lockout",
+    "expected_answer": "The account is locked after five consecutive failed sign-in attempts for 15 minutes."
+  },
+  {
+    "id": "RAG-10",
+    "question": "How quickly does IT respond to a high priority ticket?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "it_support_policy.md",
+    "expected_section": "Support Response Time",
+    "expected_answer": "The target initial response time for High priority tickets is 4 working hours."
+  },
+  {
+    "id": "RAG-11",
+    "question": "How much can I claim each year for doctor visits and medicines?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "employee_benefits.md",
+    "expected_section": "Medical Reimbursement",
+    "expected_answer": "Eligible employees may claim up to INR 10,000 per calendar year for approved outpatient medical expenses."
+  },
+  {
+    "id": "RAG-12",
+    "question": "Can I accept a gift from a vendor?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "code_of_conduct.md",
+    "expected_section": "Gifts and Hospitality",
+    "expected_answer": "Gifts up to INR 2,000 may be accepted; gifts above that must be declined or reported to the reporting manager."
+  },
+  {
+    "id": "RAG-13",
+    "question": "Who do I tell if a colleague is being bullied?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "code_of_conduct.md",
+    "expected_section": "Reporting Violations",
+    "expected_answer": "Report it to the HR department or through the confidential ethics mailbox; retaliation against good-faith reporters is not allowed."
+  },
+  {
+    "id": "RAG-14",
+    "question": "When do performance reviews happen?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "performance_review_policy.md",
+    "expected_section": "Review Cycle",
+    "expected_answer": "Performance reviews take place in June and December, and each cycle lasts three weeks."
+  },
+  {
+    "id": "RAG-15",
+    "question": "What happens if I get a very low performance rating?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "performance_review_policy.md",
+    "expected_section": "Performance Improvement Plan",
+    "expected_answer": "An employee rated 2 or lower is placed on a 60 day performance improvement plan with check-ins every two weeks."
+  },
+  {
+    "id": "RAG-16",
+    "question": "Which documents must I send before I join the company?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "onboarding_policy.md",
+    "expected_section": "Pre-Joining Documents",
+    "expected_answer": "Identity proof, address proof, education certificates and bank account details, at least three working days before joining."
+  },
+  {
+    "id": "RAG-17",
+    "question": "How long until I am confirmed in my job?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "onboarding_policy.md",
+    "expected_section": "Probation Period",
+    "expected_answer": "New employees complete a probation period of 90 days."
+  },
+  {
+    "id": "RAG-18",
+    "question": "How much will the company pay for a hotel on a business trip?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "expense_and_travel_policy.md",
+    "expected_section": "Accommodation Limits",
+    "expected_answer": "Up to INR 6,000 per night in metro cities and INR 4,000 per night in other cities."
+  },
+  {
+    "id": "RAG-19",
+    "question": "How do I get my money back after a business trip?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "expense_and_travel_policy.md",
+    "expected_section": "Expense Claim Submission",
+    "expected_answer": "Submit a travel expense claim in the HR portal within 15 calendar days of returning, with receipts."
+  },
+  {
+    "id": "RAG-20",
+    "question": "Do I get a day off if I have to work on a public holiday?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "public_holiday_policy.md",
+    "expected_section": "Working on a Public Holiday",
+    "expected_answer": "Employees who work on a public holiday receive a compensatory day off within 30 calendar days."
+  },
+  {
+    "id": "RAG-21",
+    "question": "How many festival holidays can I choose myself?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "public_holiday_policy.md",
+    "expected_section": "Optional Holidays",
+    "expected_answer": "Employees may choose up to two optional holidays each year."
+  },
+  {
+    "id": "RAG-22",
+    "question": "How much time off does a new father get?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "parental_leave_policy.md",
+    "expected_section": "Paternity Leave",
+    "expected_answer": "Eligible employees receive 10 working days of paid paternity leave, taken within six months of the birth."
+  },
+  {
+    "id": "RAG-23",
+    "question": "How do I add my new baby to my health insurance?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "parental_leave_policy.md",
+    "expected_section": "Health Insurance for the Child",
+    "expected_answer": "Add the newborn or adopted child to the health insurance within 30 calendar days of the birth or adoption."
+  },
+  {
+    "id": "RAG-24",
+    "question": "How long must I keep working after I resign?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "resignation_policy.md",
+    "expected_section": "Notice Period",
+    "expected_answer": "Confirmed employees give 60 days of notice and employees on probation give 15 days."
+  },
+  {
+    "id": "RAG-25",
+    "question": "When will I get my last salary after leaving the company?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "resignation_policy.md",
+    "expected_section": "Final Settlement",
+    "expected_answer": "Final salary and approved reimbursements are paid within 30 calendar days of the last working day."
+  },
+  {
+    "id": "RAG-26",
+    "question": "How do I file a complaint about my manager?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "grievance_policy.md",
+    "expected_section": "Grievance Submission Procedure",
+    "expected_answer": "Submit a grievance through the HR portal under Employee Relations, or email the HR Support team."
+  },
+  {
+    "id": "RAG-27",
+    "question": "Does anything happen if I arrive late three times in a month?",
+    "category": "HR",
+    "answerable": true,
+    "expected_source": "working_hours_policy.md",
+    "expected_section": "Late Arrival",
+    "expected_answer": "Three late arrivals in a calendar month count as one half day of annual leave."
+  },
+  {
+    "id": "RAG-28",
+    "question": "I deleted an important file, can IT bring it back?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "data_backup_policy.md",
+    "expected_section": "File Restore Requests",
+    "expected_answer": "Raise a Data Restore ticket in the IT service portal; restores are normally completed within two working days."
+  },
+  {
+    "id": "RAG-29",
+    "question": "Can I install a program that is not on the approved list?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "software_licensing_policy.md",
+    "expected_section": "Software Installation Requests",
+    "expected_answer": "Request it through the IT service portal; it needs manager approval and a security review of up to five working days."
+  },
+  {
+    "id": "RAG-30",
+    "question": "How do I report a phishing email?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "email_usage_policy.md",
+    "expected_section": "Phishing and Suspicious Emails",
+    "expected_answer": "Use the report phishing button in the mail client and never click links or open attachments in unexpected messages."
+  },
+  {
+    "id": "RAG-31",
+    "question": "How fast do I need to report a security incident?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "security_incident_policy.md",
+    "expected_section": "Reporting an Incident",
+    "expected_answer": "Report immediately to IT Support and no later than one hour after discovering it."
+  },
+  {
+    "id": "RAG-32",
+    "question": "Can I use my own phone for work email?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "byod_policy.md",
+    "expected_section": "BYOD Eligibility",
+    "expected_answer": "Full-time employees may register one personal phone and one tablet for work use after meeting the security requirements."
+  },
+  {
+    "id": "RAG-33",
+    "question": "Which Wi-Fi should I connect to in the office?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "network_wifi_policy.md",
+    "expected_section": "Office Wi-Fi",
+    "expected_answer": "Employees connect to the NavDesk-Secure network using company credentials."
+  },
+  {
+    "id": "RAG-34",
+    "question": "How should I get rid of old paperwork containing confidential information?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "data_classification_policy.md",
+    "expected_section": "Data Disposal",
+    "expected_answer": "Paper documents with confidential or restricted data must be shredded."
+  },
+  {
+    "id": "RAG-35",
+    "question": "How many colour pages can I print each month?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "printing_and_peripherals_policy.md",
+    "expected_section": "Colour Printing",
+    "expected_answer": "Colour printing is limited to 50 pages per employee each month."
+  },
+  {
+    "id": "RAG-36",
+    "question": "Can I record a team meeting?",
+    "category": "IT",
+    "answerable": true,
+    "expected_source": "video_conferencing_policy.md",
+    "expected_section": "Recording Meetings",
+    "expected_answer": "Only after the host tells all participants at the start; recordings are stored for 60 days."
+  },
+  {
+    "id": "RAG-37",
+    "question": "What is the company's policy on stock options for employees?",
+    "category": "HR",
+    "answerable": false,
+    "expected_source": null,
+    "expected_section": null,
+    "expected_answer": "The available company policies do not provide this information."
+  },
+  {
+    "id": "RAG-38",
+    "question": "How much is the home office furniture allowance?",
+    "category": "HR",
+    "answerable": false,
+    "expected_source": null,
+    "expected_section": null,
+    "expected_answer": "The available company policies do not provide this information."
+  },
+  {
+    "id": "RAG-39",
+    "question": "What is the dress code for client meetings?",
+    "category": "HR",
+    "answerable": false,
+    "expected_source": null,
+    "expected_section": null,
+    "expected_answer": "The available company policies do not provide this information."
+  },
+  {
+    "id": "RAG-40",
+    "question": "Does NavDesk offer sabbatical leave?",
+    "category": "HR",
+    "answerable": false,
+    "expected_source": null,
+    "expected_section": null,
+    "expected_answer": "The available company policies do not provide this information."
+  }
 ]

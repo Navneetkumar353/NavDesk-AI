@@ -52,19 +52,21 @@ integration tests and manual end-to-end verification.
 
 ## Evaluation highlights
 
-The application was developed and tested using six synthetic
-HR and IT policy documents, 49 indexed policy chunks and
-10 fictional employee records.
+The application was developed and tested using 24 synthetic
+HR and IT policy documents (206 indexed chunks) and
+10 fictional employee records. It was first evaluated on 6
+documents and extended to 24 after the initial submission.
 
-| Metric | Result |
-|---|---:|
-| Complete automated test suite | 299 passed |
-| RAG evaluation questions | 6 |
-| RAG Hit Rate@3 | 100% |
-| RAG MRR@3 | 1.0000 |
-| Agent evaluation questions | 10 |
-| Agent overall pass rate | 100% |
-| Average agent response latency | 2.01 seconds |
+| Metric | Original dataset | Expanded dataset |
+|---|---:|---:|
+| Policy documents / chunks | 6 / 49 | 24 / 206 |
+| Complete automated test suite | 299 passed | 299 passed |
+| RAG evaluation questions | 6 | 40 |
+| RAG Hit Rate@3 | 100% | 97.14% |
+| RAG MRR@3 | 1.0000 | 0.9000 |
+| Agent evaluation questions | 10 | 107 |
+| Agent overall pass rate | 100% | 99.07% to 100% |
+| Average agent response latency | 2.01 seconds | 2.17 to 2.31 seconds |
 
 These results reflect a small, controlled development dataset.
 
@@ -464,8 +466,8 @@ flowchart TD
 
 | Component | Configuration |
 |---|---|
-| Policy documents | 6 |
-| Policy sections | 49 |
+| Policy documents | 24 |
+| Policy sections | 206 |
 | Chunking strategy | Markdown section headings |
 | Chunk overlap | None |
 | Embedding model | text-embedding-3-small |
@@ -573,7 +575,7 @@ correctness, completeness and support from cited sources.
 
 The evaluation uses a small, predefined development dataset.
 
-### RAG evaluation results
+### RAG evaluation results (original dataset)
 
 The standalone RAG pipeline was evaluated using six predefined
 development questions, including five answerable questions
@@ -620,7 +622,7 @@ rejected this supported question.
 The implementation therefore uses evidence-based answer
 generation and validates returned source references.
 
-### Incremental ingestion results
+### Incremental ingestion results (original dataset)
 
 The ingestion pipeline was evaluated by modifying one section
 of the remote work policy and repeating ingestion.
@@ -653,6 +655,45 @@ conditions and advance notice period.
 The observed improvement in answer completeness occurred
 despite a small decrease in cosine similarity, highlighting
 the importance of evaluating both retrieval and generation.
+
+## Expanded dataset evaluation
+
+After the first submission, the synthetic dataset was extended
+from 6 to 24 HR and IT policy documents (49 to 206 chunks).
+The 18 added documents follow the format and facts of the
+original six. Evaluation questions grew from 10 to 107 for the
+agent and from 6 to 40 for retrieval. All data is fictional.
+
+| Measure | Original | Expanded |
+|---|---|---|
+| Policy documents | 6 | 24 |
+| Indexed chunks | 49 | 206 |
+| Retrieval questions | 6 | 40 |
+| Hit Rate@1 | 100% | 85.71% (30 of 35) |
+| Hit Rate@3 | 100% | 97.14% (34 of 35) |
+| MRR@3 | 1.0 | 0.90 |
+| Correct abstentions | 1 of 1 | 5 of 5 |
+| Agent questions | 10 | 107 |
+| Agent overall pass rate | 10 of 10 | 99.07% to 100% (106 to 107 of 107) |
+| Average latency | 2.01 s | 2.17 to 2.31 s |
+| Automated tests | 299 passed | 299 passed |
+
+Ingestion embedded the 157 new sections and reused the 49
+existing ones.
+
+The agent evaluation was run four times. Three runs used the
+original classifier prompt and each passed 106 of 107 questions,
+with a different single failure in one run. One general example
+was then added to the classifier prompt, and the next run
+passed 107 of 107.
+
+One retrieval question missed the top three results ("How long
+must I keep working after I resign?"). It is kept as a known
+limitation.
+
+The questions were written by the author, so the results show
+that the system works on this dataset, not on any other
+company's policies.
 
 ## Database setup
 
@@ -761,7 +802,7 @@ Database records are persisted using a named Docker volume.
 
 ## Policy dataset
 
-The project includes six fictional policy documents stored
+The project includes 24 fictional policy documents stored
 in `data/policies/`.
 
 | Document | Category |
@@ -772,8 +813,26 @@ in `data/policies/`.
 | password_policy.md | IT |
 | it_support_policy.md | IT |
 | access_control_policy.md | IT |
+| code_of_conduct.md | HR |
+| performance_review_policy.md | HR |
+| onboarding_policy.md | HR |
+| expense_and_travel_policy.md | HR |
+| public_holiday_policy.md | HR |
+| parental_leave_policy.md | HR |
+| resignation_policy.md | HR |
+| grievance_policy.md | HR |
+| working_hours_policy.md | HR |
+| data_backup_policy.md | IT |
+| software_licensing_policy.md | IT |
+| email_usage_policy.md | IT |
+| byod_policy.md | IT |
+| network_wifi_policy.md | IT |
+| security_incident_policy.md | IT |
+| data_classification_policy.md | IT |
+| printing_and_peripherals_policy.md | IT |
+| video_conferencing_policy.md | IT |
 
-The policy dataset contains 49 structured Markdown sections
+The policy dataset contains 206 structured Markdown sections
 covering HR and IT topics.
 
 Each section retains its original document title, filename,
@@ -1305,8 +1364,10 @@ incur usage charges.
 
 ### Evaluation limitations
 
-The current dataset is a small development evaluation set.
-Results describe performance on these specific scenarios.
+The evaluation sets are small development sets written by the
+author: 107 agent questions and 40 retrieval questions on the
+expanded dataset. Results describe performance on these
+specific scenarios.
 
 Answer checks use expected phrases and controlled fallback
 responses. Semantically valid answers with different wording
@@ -1317,8 +1378,11 @@ the absence of citations where appropriate. They do not
 independently verify every factual claim.
 
 Model responses and execution latency may vary between runs.
+Three runs of the agent evaluation with the original classifier
+prompt each scored 106 of 107, and the failing question was not
+always the same.
 
-### Agent evaluation results
+### Agent evaluation results (original dataset)
 
 The following results were measured using the revised
 10-question synthetic evaluation dataset.
@@ -1779,8 +1843,8 @@ Live model evaluation results may vary between executions.
 ## Limitations and future improvements
 
 NavDesk AI is a functional prototype developed and evaluated
-using a small synthetic dataset consisting of six HR and IT
-policy documents, 49 indexed document chunks and ten employee
+using a synthetic dataset consisting of 24 HR and IT
+policy documents, 206 indexed document chunks and ten employee
 records.
 
 The reported evaluation metrics reflect performance on the
