@@ -70,7 +70,7 @@ documents and extended to 24 after the initial submission.
 
 These results reflect a small, controlled development dataset.
 
-## Demonstration: ten test questions
+## Demonstration: ten original assignment test questions
 
 These ten questions were asked in the running application
 with employee **E102** selected. They include two
@@ -602,25 +602,63 @@ These results represent a small, controlled development
 dataset. Broader evaluation would be required to establish
 performance on unseen questions.
 
-### Retrieval observations
+### Retrieval observations (expanded dataset)
+
+The following representative questions cover all 24 policy
+documents in the expanded knowledge base. Additional
+unsupported questions illustrate the agent's abstention behavior.
 
 | Question topic | Top retrieved section | Cosine similarity |
 |---|---|---:|
 | Vacation entitlement | Annual Leave | 0.5370 |
-| Remote work | Work From Home Allowance | 0.6267 |
-| Password reset | Password Reset Procedure | 0.6852 |
+| Remote work | Work From Home Allowance | 0.6265 |
+| Password reset | Password Reset Procedure | 0.6841 |
 | VPN access | VPN Access Request Procedure | 0.7146 |
 | Professional certifications | Professional Development Allowance | 0.4666 |
-| International relocation | Professional Development Allowance | 0.4123 |
+| IT ticket response time | Support Response Time | 0.6996 |
+| Vendor gifts | Gifts and Hospitality | 0.5252 |
+| Performance reviews | Review Cycle | 0.6808 |
+| Employee probation | Probation Confirmation | 0.4932 |
+| Business travel accommodation | Accommodation Limits | 0.5580 |
+| Public holiday work | Working on a Public Holiday | 0.7320 |
+| Paternity leave | Paternity Leave | 0.5384 |
+| Resignation notice period | Handover Requirements | 0.5882 |
+| Employee grievances | Raising a Grievance | 0.5541 |
+| Late arrival | Late Arrival | 0.5577 |
+| File recovery | File Restore Requests | 0.5879 |
+| Software installation | Approved Software List | 0.5644 |
+| Phishing email reporting | Phishing and Suspicious Emails | 0.5871 |
+| Security incident reporting | Reporting an Incident | 0.6989 |
+| Personal device usage | Permitted Use | 0.6421 |
+| Office Wi-Fi | Office Wi-Fi | 0.5519 |
+| Confidential data disposal | Data Disposal | 0.6437 |
+| Colour printing | Colour Printing | 0.6863 |
+| Meeting recording | Recording Meetings | 0.6000 |
+| International relocation | Daily Meal Allowance | 0.4211 |
+| Stock options | Health Insurance | 0.4405 |
+| Home office furniture allowance | Work From Home Allowance | 0.4921 |
+| Client meeting dress code | Professional Behaviour | 0.4280 |
+| Sabbatical leave | Overview (a policy introduction section) | 0.6138 |
 
-The certification question retrieved the correct supporting
-section with a similarity score of 0.4666.
+#### Key findings
 
-A fixed similarity threshold of 0.50 would have incorrectly
-rejected this supported question.
+- The expected policy section ranked first for 30 of 35
+  answerable questions.
+- The expected section appeared within the top three
+  results for 34 of 35 answerable questions.
+- The resignation notice period question failed to retrieve
+  its expected section within the top three.
+- The professional certification question retrieved the
+  correct section despite a similarity score of 0.4666.
+- The sabbatical leave question achieved a similarity score
+  of 0.6138 despite lacking supporting policy information.
+- All five unsupported questions were handled with correct
+  abstention.
 
-The implementation therefore uses evidence-based answer
-generation and validates returned source references.
+These findings demonstrate the limitations of relying on a
+fixed cosine similarity threshold. The implementation uses
+evidence-based answer generation and validates returned
+source references.
 
 ### Incremental ingestion results (original dataset)
 
@@ -669,9 +707,12 @@ agent and from 6 to 40 for retrieval. All data is fictional.
 | Policy documents | 6 | 24 |
 | Indexed chunks | 49 | 206 |
 | Retrieval questions | 6 | 40 |
+| Answerable retrieval questions | 5 | 35 |
+| Unanswerable retrieval questions | 1 | 5 |
 | Hit Rate@1 | 100% | 85.71% (30 of 35) |
 | Hit Rate@3 | 100% | 97.14% (34 of 35) |
 | MRR@3 | 1.0 | 0.90 |
+| Expected citation hit rate | 100% | 97.14% |
 | Correct abstentions | 1 of 1 | 5 of 5 |
 | Agent questions | 10 | 107 |
 | Agent overall pass rate | 10 of 10 | 99.07% to 100% (106 to 107 of 107) |
@@ -1402,6 +1443,33 @@ The following results were measured using the revised
 
 The evaluation was conducted on 25 December 2026 inside
 the Dockerized application, using the ten-question
+synthetic evaluation dataset.
+
+### Agent evaluation results (expanded dataset)
+
+This evaluation was run after adding one general example to
+the intent classification prompt, using the expanded
+107-question dataset.
+
+| Metric | Result |
+|---|---:|
+| Total evaluation questions | 107 |
+| Execution failures | 0 |
+| Routing accuracy | 100.00% |
+| Answer check pass rate | 100.00% |
+| Citation check pass rate | 100.00% |
+| Correct abstentions | 5/5 |
+| Overall pass rate | 100.00% |
+| Average response latency | 2.31 seconds |
+| Minimum response latency | 0.00 seconds |
+| Maximum response latency | 4.93 seconds |
+
+Three earlier runs with the original prompt each passed 106 of
+107 questions (99.07%). This single run with the updated prompt
+passed all 107. One run does not prove the change removed the
+run-to-run variation.
+
+These results apply to the current author-developed
 synthetic evaluation dataset.
 
 ## Streamlit employee interface
